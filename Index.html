@@ -96,10 +96,10 @@
     ];
 
     // Auth state listener
-    // Handle redirect result
+    // Handle redirect result (for when signInWithRedirect is used)
     auth.getRedirectResult().then((result) => {
       if (result.user) {
-        console.log('Redirect sign-in successful');
+        console.log('Redirect sign-in successful:', result.user.displayName);
       }
     }).catch((error) => {
       console.error('Redirect error:', error);
@@ -174,13 +174,18 @@
       `;
     }
 
-    function signInWithGoogle() {
+    async function signInWithGoogle() {
       const provider = new firebase.auth.GoogleAuthProvider();
-      // Use redirect instead of popup for better mobile support
-      auth.signInWithRedirect(provider).catch(err => {
-        console.error('Login failed:', err);
-        alert('Login failed: ' + err.message);
-      });
+
+      // Try popup first (better UX), fall back to redirect on mobile
+      try {
+        await auth.signInWithPopup(provider);
+        console.log('Popup sign-in successful');
+      } catch (popupError) {
+        console.log('Popup failed, trying redirect:', popupError.message);
+        // If popup is blocked or fails, use redirect
+        await auth.signInWithRedirect(provider);
+      }
     }
 
     function signOutUser() {
