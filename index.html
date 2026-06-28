@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Killurge — Break Free</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            killurge: {
+              50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
+              400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
+              800: '#075985', 900: '#0c4a6e',
+            },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; overflow-x: hidden; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass { background: rgba(255,255,255,0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .pulse-ring { animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); } 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); } }
+    .streak-flame { animation: flame 1s ease-in-out infinite alternate; }
+    @keyframes flame { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.1) rotate(2deg); } }
+    .progress-fill { transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+    .message-bubble { animation: popIn 0.3s ease-out; }
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .slide-up { animation: slideUp 0.4s ease-out; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-overlay { animation: fadeIn 0.2s ease-out; }
+    .modal-content { animation: slideUp 0.3s ease-out; }
+    .xp-bar { background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%); }
+    .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    .nav-item { transition: all 0.2s; }
+    .nav-item.active { color: #0284c7; }
+    .nav-item.active .nav-icon { background: #e0f2fe; }
+    .mentor-card { transition: all 0.3s; }
+    .check-in-btn { transition: all 0.2s; }
+    .check-in-btn:active { transform: scale(0.95); }
+    .level-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .level-card:active { transform: scale(0.96); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <div id="root"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // ===== FIREBASE CONFIG =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyAFruLOXviLzTYA78WpEWavjxP-LHfe4jI",
+      authDomain: "killurge-bc2da.firebaseapp.com",
+      projectId: "killurge-bc2da",
+      storageBucket: "killurge-bc2da.firebasestorage.app",
+      messagingSenderId: "321731738892",
+      appId: "1:321731738892:web:843194ec09a73e16d61d29",
+      measurementId: "G-R4V1B2T5F8"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const GEMINI_KEY = 'AQ.Ab8RN6KGLJ18P1rUn4JDVC5xIbLmATq4iJcAm1ydGxYbgiZL_w';
+    let currentUser = null, userData = null, currentView = 'home';
+    let checkInData = null, dailyInsight = "";
+
+    let tasks = [
+      { id: '1', title: 'Morning meditation (10 min)', xp: 50, completed: true, time: '7:00 AM' },
+      { id: '2', title: 'Journal your triggers', xp: 30, completed: true, time: '8:30 AM' },
+      { id: '3', title: 'Read recovery article', xp: 40, completed: true, time: '12:00 PM' },
+      { id: '4', title: 'Evening reflection exercise', xp: 60, completed: false, time: 'Before bed', duration: '15 min' },
+      { id: '5', title: 'Connect with accountability partner', xp: 40, completed: false, time: 'Anytime' },
+    ];
+
+    // Auth state listener
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      if (user) {
+        const doc = await db.collection('users').doc(user.uid).get();
+        if (doc.exists) {
+          userData = doc.data();
+        } else {
+          userData = {
+            displayName: user.displayName || 'Anonymous',
+            email: user.email, photoURL: user.photoURL,
+            level: 1, xp: 0, streak: 0, longestStreak: 0,
+            cleanDays: 0, totalTasks: 0, completedTasks: 0,
+            triggersAvoided: 0, lastCheckIn: null, checkInStreak: 0,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          await db.collection('users').doc(user.uid).set(userData);
+        }
+        renderApp();
+      } else {
+        renderLogin();
+      }
+    });
+
+    async function updateUserData(data) {
+      if (!currentUser) return;
+      await db.collection('users').doc(currentUser.uid).update(data);
+      userData = { ...userData, ...data };
+    }
+
+    // ===== LOGIN =====
+    function renderLogin() {
+      document.getElementById('root').innerHTML = `
+        <div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-killurge-900 flex items-center justify-center px-6">
+          <div class="w-full max-w-sm">
+            <div class="text-center mb-10">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-killurge-400 to-killurge-600 mx-auto flex items-center justify-center mb-4 shadow-2xl shadow-killurge-500/30">
+                <span class="text-4xl">🔥</span>
+              </div>
+              <h1 class="text-3xl font-bold text-white mb-2">Killurge</h1>
+              <p class="text-slate-400 text-sm">Break the cycle. Reclaim your life.</p>
+            </div>
+            <div class="space-y-3 mb-8">
+              <div class="flex items-center gap-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4">
+                <div class="w-10 h-10 rounded-lg bg-killurge-500/20 flex items-center justify-center flex-shrink-0 text-lg">⚡</div>
+                <div><p class="text-white font-semibold text-sm">AI Accountability Coach</p><p class="text-slate-400 text-xs">24/7 support when you need it most</p></div>
+              </div>
+              <div class="flex items-center gap-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center flex-shrink-0 text-lg">🛡️</div>
+                <div><p class="text-white font-semibold text-sm">Anonymous Community</p><p class="text-slate-400 text-xs">Stigma-free support from real people</p></div>
+              </div>
+              <div class="flex items-center gap-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4">
+                <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0 text-lg">👥</div>
+                <div><p class="text-white font-semibold text-sm">Verified Mentors</p><p class="text-slate-400 text-xs">Professional guidance at your pace</p></div>
+              </div>
+              <div class="flex items-center gap-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4">
+                <div class="w-10 h-10 rounded-lg bg-rose-500/20 flex items-center justify-center flex-shrink-0 text-lg">🔒</div>
+                <div><p class="text-white font-semibold text-sm">Privacy First</p><p class="text-slate-400 text-xs">Your data stays encrypted and yours</p></div>
+              </div>
+            </div>
+            <button onclick="signInWithGoogle()" class="w-full bg-white hover:bg-slate-100 text-slate-900 font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-3 shadow-lg">
+              <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.33v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.11z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Continue with Google
+            </button>
+            <p class="text-center text-slate-500 text-xs mt-4">By continuing, you agree to our Terms of Service and Privacy Policy</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function signInWithGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).catch(err => {
+        console.error('Login failed:', err);
+        alert('Login failed: ' + err.message);
+      });
+    }
+
+    function signOutUser() {
+      auth.signOut();
+    }
+
+    // ===== MAIN APP =====
+    async function renderApp() {
+      const today = new Date().toISOString().split('T')[0];
+      const checkInDoc = await db.collection('users').doc(currentUser.uid).collection('checkins').doc(today).get();
+      checkInData = checkInDoc.exists ? checkInDoc.data() : null;
+      dailyInsight = getDailyInsight();
+
+      const xpPercent = Math.min((userData.xp / (userData.level * 500)) * 100, 100);
+
+      document.getElementById('root').innerHTML = `
+        <div class="max-w-md mx-auto min-h-screen bg-white shadow-2xl relative pb-24">
+          ${renderHeader(xpPercent)}
+          <main class="px-5 pt-5" id="main-content"></main>
+          ${renderNav()}
+        </div>
+      `;
+      switchView(currentView);
+    }
+
+    function renderHeader(xpPercent) {
+      return `
+        <header class="sticky top-0 z-40 glass border-b border-slate-100 px-5 py-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-killurge-500 to-killurge-700 flex items-center justify-center shadow-lg shadow-killurge-200">
+                <span class="text-xl">🔥</span>
+              </div>
+              <div>
+                <h1 class="font-bold text-lg text-slate-900 leading-tight">Killurge</h1>
+                <p class="text-xs text-slate-500 font-medium">Day ${userData.streak || 0} of Recovery</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-100">
+                <span class="text-sm streak-flame">🔥</span>
+                <span class="text-sm font-bold text-amber-700">${userData.streak || 0}</span>
+              </div>
+              <button onclick="switchView('profile')" class="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
+                ${userData.photoURL ? `<img src="${userData.photoURL}" class="w-full h-full object-cover" />` : '<span class="text-sm font-bold text-slate-600">' + (userData.displayName?.[0] || 'Y') + '</span>'}
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-500 font-medium">Level ${userData.level || 1}</span>
+              <span class="text-killurge-600 font-bold">${userData.xp || 0} / ${userData.level * 500 || 500} XP</span>
+            </div>
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full xp-bar rounded-full progress-fill" style="width: ${xpPercent}%"></div>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderNav() {
+      const items = [
+        { id: 'home', label: 'Home', icon: '🏠' },
+        { id: 'levels', label: 'Levels', icon: '📊' },
+        { id: 'coach', label: 'Coach', icon: '🤖' },
+        { id: 'community', label: 'Community', icon: '👥' },
+        { id: 'mentors', label: 'Mentors', icon: '👨‍⚕️' },
+      ];
+      return `
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 z-50 max-w-md mx-auto">
+          <div class="flex items-center justify-around">
+            ${items.map(item => `
+              <button onclick="switchView('${item.id}')" class="nav-item flex flex-col items-center gap-1 py-1 px-3 rounded-xl ${currentView === item.id ? 'active' : 'text-slate-400'}">
+                <div class="nav-icon w-10 h-10 rounded-xl flex items-center justify-center transition-all text-lg">${item.icon}</div>
+                <span class="text-[10px] font-semibold">${item.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </nav>
+      `;
+    }
+
+    function switchView(view) {
+      currentView = view;
+      const main = document.getElementById('main-content');
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('active');
+        el.classList.add('text-slate-400');
+      });
+      const activeBtn = document.querySelector(`[onclick="switchView('${view}')"]`);
+      if (activeBtn) { activeBtn.classList.add('active'); activeBtn.classList.remove('text-slate-400'); }
+
+      switch(view) {
+        case 'home': renderHome(main); break;
+        case 'levels': renderLevels(main); break;
+        case 'coach': renderCoach(main); break;
+        case 'community': renderCommunity(main); break;
+        case 'mentors': renderMentors(main); break;
+        case 'profile': renderProfile(main); break;
+      }
+    }
+
+    // ===== HOME =====
+    function renderHome(container) {
+      const completedCount = tasks.filter(t => t.completed).length;
+      const moods = [
+        { id: 'great', emoji: '😊', label: 'Great' },
+        { id: 'good', emoji: '🙂', label: 'Good' },
+        { id: 'okay', emoji: '😐', label: 'Okay' },
+        { id: 'struggling', emoji: '😔', label: 'Struggling' },
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-6 pb-6">
+          <div class="bg-gradient-to-br from-killurge-500 to-killurge-700 rounded-2xl p-5 text-white shadow-xl shadow-killurge-200 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full -mr-10 -mt-10"></div>
+            <div class="relative z-10">
+              <div class="flex items-start justify-between mb-4">
+                <div>
+                  <p class="text-killurge-100 text-sm font-medium mb-1">Daily Check-in</p>
+                  <h2 class="text-xl font-bold">${checkInData ? 'You are feeling ' + checkInData.mood + ' today' : 'How are you feeling today?'}</h2>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm text-2xl">❤️</div>
+              </div>
+              ${!checkInData ? `
+                <div class="grid grid-cols-4 gap-2">
+                  ${moods.map(m => `
+                    <button onclick="checkIn('${m.id}')" class="check-in-btn flex flex-col items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 rounded-xl py-3 backdrop-blur-sm border border-white/10 transition-all">
+                      <span class="text-2xl">${m.emoji}</span><span class="text-xs font-medium">${m.label}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="bg-white/15 rounded-xl p-4 backdrop-blur-sm border border-white/10">
+                  <p class="text-sm text-killurge-100">Check-in recorded! Keep building that streak.</p>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-900">Today's Recovery Tasks</h3>
+              <span class="text-xs text-killurge-600 font-semibold bg-killurge-50 px-2 py-1 rounded-lg">${completedCount}/${tasks.length} Completed</span>
+            </div>
+            <div class="space-y-2.5">
+              ${tasks.map(task => `
+                <div onclick="toggleTask('${task.id}')" class="flex items-center gap-3 rounded-xl p-4 cursor-pointer transition-all active:scale-[0.98] ${task.completed ? 'bg-emerald-50 border border-emerald-100' : 'bg-white border border-slate-200 shadow-sm hover:border-killurge-200'}">
+                  <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${task.completed ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300'}">${task.completed ? '✓' : ''}</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-semibold text-sm ${task.completed ? 'text-emerald-900 line-through opacity-70' : 'text-slate-800'}">${task.title}</p>
+                    ${!task.completed ? `<p class="text-xs text-slate-500 mt-0.5">${task.duration ? task.duration + ' • ' : ''}${task.time}</p>` : ''}
+                  </div>
+                  <span class="text-xs font-medium ${task.completed ? 'text-emerald-600' : 'text-slate-400'}">+${task.xp} XP</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-sm">🛡️</div>
+                <span class="text-xs text-slate-500 font-medium">Clean Days</span>
+              </div>
+              <p class="text-2xl font-bold text-slate-900">${userData.cleanDays || 0}</p>
+              <p class="text-xs text-emerald-600 mt-1 font-medium">Personal best: ${userData.longestStreak || 0}</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-killurge-100 flex items-center justify-center text-sm">⚡</div>
+                <span class="text-xs text-slate-500 font-medium">Triggers Avoided</span>
+              </div>
+              <p class="text-2xl font-bold text-slate-900">${userData.triggersAvoided || 0}</p>
+              <p class="text-xs text-killurge-600 mt-1 font-medium">This week</p>
+            </div>
+          </div>
+
+          ${dailyInsight ? `
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5 text-sm">💡</div>
+                <div>
+                  <p class="font-semibold text-amber-900 text-sm mb-1">Daily Insight</p>
+                  <p class="text-sm text-amber-800 leading-relaxed">${dailyInsight}</p>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function checkIn(mood) {
+      const today = new Date().toISOString().split('T')[0];
+      await db.collection('users').doc(currentUser.uid).collection('checkins').doc(today).set({
+        mood, date: today, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      const lastCheckIn = userData.lastCheckIn ? new Date(userData.lastCheckIn) : null;
+      const todayDate = new Date();
+      let newStreak = userData.checkInStreak || 0;
+
+      if (lastCheckIn) {
+        const diffDays = Math.floor((todayDate - lastCheckIn) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) newStreak += 1;
+        else if (diffDays > 1) newStreak = 1;
+      } else {
+        newStreak = 1;
+      }
+
+      await updateUserData({
+        lastCheckIn: todayDate.toISOString(),
+        checkInStreak: newStreak,
+        longestStreak: Math.max(newStreak, userData.longestStreak || 0)
+      });
+
+      checkInData = { mood };
+      renderApp();
+    }
+
+    async function toggleTask(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task || task.completed) return;
+      task.completed = true;
+      await updateUserData({ xp: (userData.xp || 0) + task.xp, completedTasks: (userData.completedTasks || 0) + 1 });
+      renderHome(document.getElementById('main-content'));
+    }
+
+    function getDailyInsight() {
+      const insights = [
+        "Urges typically last 15-30 minutes. When triggered, set a timer and engage in a replacement activity.",
+        "Your brain is rewiring itself. Every day you resist strengthens the neural pathways for self-control.",
+        "HALT: Do not let yourself get too Hungry, Angry, Lonely, or Tired. These states make you vulnerable.",
+        "Recovery is not linear. A bad day does not erase your progress. Be patient with yourself.",
+        "The opposite of addiction is not sobriety — it is connection. Reach out to your support network today.",
+        "Your future self is already thanking you for the choices you make today. Keep going."
+      ];
+      return insights[Math.floor(Math.random() * insights.length)];
+    }
+
+    // ===== LEVELS =====
+    function renderLevels(container) {
+      const levels = [
+        { range: '1-3', title: 'Recovery Foundation', desc: 'Trigger awareness, self-discipline, and habit tracking setup', icon: '🌱', color: 'emerald', status: 'completed', progress: 100 },
+        { range: '4-7', title: 'Addiction-Specific Tracks', desc: 'Pornography, alcohol, smoking, and social media recovery programs', icon: '🛤️', color: 'killurge', status: 'in-progress', progress: 45, tags: ['Pornography', 'Alcohol', 'Social Media'] },
+        { range: '8-9', title: 'Education & Knowledge Hub', desc: 'Expert content, testimonies, and behavioral science education', icon: '🎓', color: 'slate', status: 'locked', progress: 0 },
+        { range: '10', title: 'One-on-One Mentorship', desc: 'Live sessions with verified recovery mentors and personalized plans', icon: '👨‍🏫', color: 'slate', status: 'locked', progress: 0 },
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-4 pb-6">
+          <div class="mb-5">
+            <h2 class="text-xl font-bold text-slate-900 mb-1">Recovery Path</h2>
+            <p class="text-sm text-slate-500">Complete levels to unlock new programs and features</p>
+          </div>
+          ${levels.map(level => `
+            <div class="level-card bg-white rounded-2xl p-5 shadow-sm relative overflow-hidden ${level.status === 'in-progress' ? 'border-2 border-killurge-300' : 'border border-slate-200'} ${level.status === 'locked' ? 'opacity-75' : ''}">
+              ${level.status === 'in-progress' ? '<div class="absolute top-0 right-0 w-24 h-24 bg-killurge-50 rounded-full -mr-8 -mt-8"></div>' : ''}
+              <div class="relative z-10">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg text-2xl ${level.status === 'locked' ? 'bg-slate-200' : level.color === 'emerald' ? 'bg-emerald-500' : 'bg-killurge-500'} ${level.status === 'in-progress' ? 'pulse-ring' : ''}">
+                      ${level.status === 'locked' ? '🔒' : level.icon}
+                    </div>
+                    <div>
+                      <span class="text-xs font-bold uppercase tracking-wider ${level.status === 'locked' ? 'text-slate-400' : level.color === 'emerald' ? 'text-emerald-600' : 'text-killurge-600'}">Level ${level.range}</span>
+                      <h3 class="font-bold ${level.status === 'locked' ? 'text-slate-500' : 'text-slate-900'}">${level.title}</h3>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 ${level.status === 'completed' ? 'bg-emerald-50' : level.status === 'in-progress' ? 'bg-killurge-50' : 'bg-slate-100'} px-3 py-1 rounded-full">
+                    <span class="text-xs font-bold ${level.status === 'completed' ? 'text-emerald-700' : level.status === 'in-progress' ? 'text-killurge-700' : 'text-slate-400'}">
+                      ${level.status === 'completed' ? '✓ Completed' : level.status === 'in-progress' ? '⟳ In Progress' : '🔒 Locked'}
+                    </span>
+                  </div>
+                </div>
+                <p class="text-sm mb-3 ${level.status === 'locked' ? 'text-slate-400' : 'text-slate-600'}">${level.desc}</p>
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full progress-fill ${level.status === 'locked' ? 'bg-slate-300' : level.color === 'emerald' ? 'bg-emerald-500' : 'xp-bar'}" style="width: ${level.progress}%"></div>
+                  </div>
+                  <span class="text-xs font-bold ${level.status === 'locked' ? 'text-slate-400' : level.color === 'emerald' ? 'text-emerald-600' : 'text-killurge-600'}">${level.progress}%</span>
+                </div>
+                ${level.tags ? `<div class="mt-3 flex flex-wrap gap-2">${level.tags.map(t => `<span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-lg font-medium">${t}</span>`).join('')}</div>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ===== COACH =====
+    function renderCoach(container) {
+      container.innerHTML = `
+        <div class="space-y-4 pb-6">
+          <div class="mb-4">
+            <h2 class="text-xl font-bold text-slate-900 mb-1">AI Coach</h2>
+            <p class="text-sm text-slate-500">Your 24/7 accountability partner</p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-killurge-500 to-killurge-600 px-5 py-4 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm text-xl">🤖</div>
+              <div>
+                <h3 class="font-bold text-white">Killurge Coach</h3>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                  <span class="text-xs text-killurge-100">Online now</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="chat-messages" class="p-4 space-y-4 h-80 overflow-y-auto hide-scrollbar bg-slate-50">
+              <div class="flex gap-3">
+                <div class="w-8 h-8 rounded-full bg-killurge-100 flex items-center justify-center flex-shrink-0 text-xs">🤖</div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm max-w-[80%]">
+                  <p class="text-sm text-slate-700">Hey ${userData?.displayName?.split(' ')[0] || 'there'}! I am your Killurge Coach. I am here to support your recovery journey. How are you feeling today?</p>
+                  <span class="text-xs text-slate-400 mt-1 block">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 border-t border-slate-100 bg-white">
+              <div class="flex gap-2">
+                <input type="text" id="chat-input" placeholder="Type a message..." 
+                  class="flex-1 bg-slate-100 border-0 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-killurge-300 focus:outline-none"
+                  onkeypress="if(event.key==='Enter') sendChatMessage()" />
+                <button onclick="sendChatMessage()" class="w-12 h-12 bg-killurge-500 hover:bg-killurge-600 text-white rounded-xl flex items-center justify-center transition-colors text-lg">➤</button>
+              </div>
+              <div class="flex gap-2 mt-2 overflow-x-auto hide-scrollbar pb-1">
+                ${['I need motivation', 'Feeling triggered', 'Had a relapse', 'Cannot sleep'].map(r => `
+                  <button onclick="quickReply('${r}')" class="whitespace-nowrap text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-full transition-colors">${r}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-killurge-500">✨</span>
+              <h3 class="font-bold text-slate-900 text-sm">Your Patterns</h3>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 p-3 bg-amber-50 rounded-lg border border-amber-100">
+                <span class="text-amber-500 mt-0.5 flex-shrink-0">⚠️</span>
+                <div>
+                  <p class="text-sm font-semibold text-amber-800">High-risk time detected</p>
+                  <p class="text-xs text-amber-700 mt-0.5">You tend to struggle most between 8-10 PM. Consider scheduling an activity during this window.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+                <span class="text-emerald-500 mt-0.5 flex-shrink-0">✓</span>
+                <div>
+                  <p class="text-sm font-semibold text-emerald-800">Strongest coping mechanism</p>
+                  <p class="text-xs text-emerald-700 mt-0.5">Cold showers and walks are your most effective trigger avoidance tools (85% success rate).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const container = document.getElementById('chat-messages');
+      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+      container.innerHTML += `
+        <div class="flex gap-3 justify-end message-bubble">
+          <div class="bg-killurge-500 text-white rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm max-w-[80%]">
+            <p class="text-sm">${text}</p>
+            <span class="text-xs text-killurge-100 mt-1 block">${time}</span>
+          </div>
+        </div>
+      `;
+      input.value = '';
+      container.scrollTop = container.scrollHeight;
+
+      container.innerHTML += `
+        <div id="typing-indicator" class="flex gap-3">
+          <div class="w-8 h-8 rounded-full bg-killurge-100 flex items-center justify-center flex-shrink-0 text-xs">🤖</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+            <div class="flex gap-1">
+              <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+              <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+              <div class="w-2 h-2 bg-slate-400 rounded-full typing-dot"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.scrollTop = container.scrollHeight;
+
+      try {
+        const response = await fetchGeminiResponse(text);
+        document.getElementById('typing-indicator')?.remove();
+
+        container.innerHTML += `
+          <div class="flex gap-3 message-bubble">
+            <div class="w-8 h-8 rounded-full bg-killurge-100 flex items-center justify-center flex-shrink-0 text-xs">🤖</div>
+            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm max-w-[80%]">
+              <p class="text-sm text-slate-700">${response}</p>
+              <span class="text-xs text-slate-400 mt-1 block">${time}</span>
+            </div>
+          </div>
+        `;
+        container.scrollTop = container.scrollHeight;
+      } catch (err) {
+        document.getElementById('typing-indicator')?.remove();
+      }
+    }
+
+    function quickReply(text) {
+      document.getElementById('chat-input').value = text;
+      sendChatMessage();
+    }
+
+    async function fetchGeminiResponse(message) {
+      const lower = message.toLowerCase();
+      if (lower.includes('trigger') || lower.includes('urge')) return "I hear you. Urges are temporary — they usually peak at 15-20 minutes. Try the 5-4-3-2-1 grounding technique: name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste. You have got this.";
+      if (lower.includes('relapse') || lower.includes('slip')) return "Relapse is not failure — it is data. What triggered it? Let us analyze and adjust your plan. One day at a time, you are still moving forward.";
+      if (lower.includes('motivation') || lower.includes('struggling')) return "Remember why you started. Every day you choose recovery is a victory. Your future self is thanking you right now. What is one small win you can claim today?";
+      if (lower.includes('sleep') || lower.includes('insomnia')) return "Sleep disruption is common in early recovery. Try a 10-minute body scan meditation, keep your phone out of the bedroom, and avoid caffeine after 2 PM.";
+      if (lower.includes('work') || lower.includes('stress')) return "Workplace stress is a major trigger. Take 2-minute breathing breaks every hour. Step outside if you can. Your recovery is more important than any deadline.";
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${GEMINI_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `You are Killurge Coach, a compassionate addiction recovery AI. User says: "${message}". Respond in 2-3 sentences with empathy and actionable advice.` }] }],
+            generationConfig: { temperature: 0.7, maxOutputTokens: 150 }
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return data.candidates?.[0]?.content?.parts?.[0]?.text || "I appreciate you sharing that. Every step in recovery matters, no matter how small. What would be most helpful for you right now?";
+        }
+      } catch (e) {}
+      return "I appreciate you sharing that. Every step in recovery matters, no matter how small. What would be most helpful for you right now?";
+    }
+
+    // ===== COMMUNITY =====
+    async function renderCommunity(container) {
+      let posts = [];
+      try {
+        const snapshot = await db.collection('posts').orderBy('createdAt', 'desc').limit(20).get();
+        if (!snapshot.empty) posts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {}
+
+      if (posts.length === 0) {
+        posts = [
+          { id: '1', author: 'RecoveryWarrior', avatar: 'R', avatarColor: 'from-emerald-400 to-emerald-600', streak: '30 days clean', time: '2h ago', tag: 'Victory', tagColor: 'bg-emerald-50 text-emerald-600', content: 'Just hit 30 days! Last month was the hardest of my life, but I finally feel like I am in control. The daily check-ins and this community have been my lifeline. Thank you all.', likes: 48, comments: 12, shares: 3 },
+          { id: '2', author: 'SeekingHope', avatar: 'S', avatarColor: 'from-amber-400 to-orange-500', streak: 'Day 3', time: '5h ago', tag: 'Struggle', tagColor: 'bg-amber-50 text-amber-600', content: 'Had a rough night. Could not sleep and the urges were overwhelming. I did not relapse but I came close. Does anyone have tips for insomnia during early recovery?', likes: 24, comments: 8, shares: 1 },
+          { id: '3', author: 'MentorMike', avatar: 'M', avatarColor: 'from-killurge-400 to-purple-500', streak: 'Verified Mentor', time: '1d ago', tag: 'Advice', tagColor: 'bg-killurge-50 text-killurge-600', content: 'A reminder for everyone: relapse is not failure, it is data. Every setback teaches you something about your triggers. The key is to analyze what happened and adjust your plan. You have got this.', likes: 156, comments: 34, shares: 19 }
+        ];
+      }
+
+      container.innerHTML = `
+        <div class="space-y-4 pb-6">
+          <div class="mb-4">
+            <h2 class="text-xl font-bold text-slate-900 mb-1">Community</h2>
+            <p class="text-sm text-slate-500">Anonymous support, real connection</p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="flex gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center flex-shrink-0">
+                <span class="text-white font-bold text-sm">${userData?.displayName?.[0] || 'Y'}</span>
+              </div>
+              <div class="flex-1">
+                <textarea id="post-input" placeholder="Share your progress or ask for support..." 
+                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm resize-none focus:ring-2 focus:ring-killurge-300 focus:outline-none h-20"></textarea>
+                <div class="flex justify-between items-center mt-2">
+                  <div class="flex gap-2 text-slate-400">
+                    <button class="hover:text-killurge-500">🖼️</button>
+                    <button class="hover:text-killurge-500">#️⃣</button>
+                  </div>
+                  <button onclick="createPost()" class="bg-killurge-500 hover:bg-killurge-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${posts.map((post, i) => `
+              <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm slide-up" style="animation-delay: ${i * 100}ms">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br ${post.avatarColor} flex items-center justify-center">
+                      <span class="text-white font-bold text-sm">${post.avatar}</span>
+                    </div>
+                    <div>
+                      <p class="font-semibold text-slate-900 text-sm">${post.author}</p>
+                      <p class="text-xs text-slate-500">${post.streak} • ${post.time}</p>
+                    </div>
+                  </div>
+                  <span class="text-xs ${post.tagColor} px-2 py-1 rounded-lg font-medium">${post.tag}</span>
+                </div>
+                <p class="text-sm text-slate-700 leading-relaxed mb-3">${post.content}</p>
+                <div class="flex items-center gap-4 text-slate-400">
+                  <button class="flex items-center gap-1.5 hover:text-rose-500 transition-colors">❤️ <span class="text-xs font-medium">${post.likes}</span></button>
+                  <button class="flex items-center gap-1.5 hover:text-killurge-500 transition-colors">💬 <span class="text-xs font-medium">${post.comments}</span></button>
+                  <button class="flex items-center gap-1.5 hover:text-killurge-500 transition-colors">↗️ <span class="text-xs font-medium">${post.shares}</span></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function createPost() {
+      const input = document.getElementById('post-input');
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+
+      await db.collection('posts').add({
+        author: userData.displayName || 'Anonymous',
+        authorId: currentUser.uid,
+        avatar: (userData.displayName || 'A')[0],
+        avatarColor: 'from-killurge-400 to-killurge-600',
+        content: text,
+        tag: 'General',
+        tagColor: 'bg-slate-100 text-slate-600',
+        likes: 0, comments: 0, shares: 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      input.value = '';
+      renderCommunity(document.getElementById('main-content'));
+    }
+
+    // ===== MENTORS =====
+    function renderMentors(container) {
+      const mentors = [
+        { id: '1', name: 'Dr. Sarah Chen', initial: 'D', color: 'from-killurge-400 to-killurge-600', title: 'Clinical Psychologist', experience: '8 years experience', rating: 4.9, reviews: 127, specialties: ['Pornography', 'Behavioral Therapy', 'CBT'], price: 75 },
+        { id: '2', name: 'James Rodriguez', initial: 'J', color: 'from-emerald-400 to-emerald-600', title: 'Recovery Coach', experience: '5 years sober', rating: 4.8, reviews: 89, specialties: ['Alcohol', 'Peer Support', '12-Step'], price: 50 },
+        { id: '3', name: 'Aisha Patel', initial: 'A', color: 'from-purple-400 to-purple-600', title: 'Licensed Therapist', experience: 'Digital Wellness Specialist', rating: 4.7, reviews: 64, specialties: ['Social Media', 'Digital Detox', 'Mindfulness'], price: 65 },
+        { id: '4', name: 'Marcus Thompson', initial: 'M', color: 'from-amber-400 to-orange-500', title: 'Addiction Counselor', experience: '12 years experience', rating: 4.9, reviews: 203, specialties: ['Smoking', 'Nicotine', 'Group Therapy'], price: 60 },
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-4 pb-6">
+          <div class="mb-4">
+            <h2 class="text-xl font-bold text-slate-900 mb-1">Mentors</h2>
+            <p class="text-sm text-slate-500">Book sessions with verified professionals</p>
+          </div>
+
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <input type="text" placeholder="Search by specialty or name..." 
+              class="w-full bg-slate-100 border-0 rounded-xl pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-killurge-300 focus:outline-none" />
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+            ${['All', 'Pornography', 'Alcohol', 'Smoking', 'Digital'].map(cat => `
+              <button class="whitespace-nowrap px-4 py-1.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full hover:bg-slate-200">${cat}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-4">
+            ${mentors.map(mentor => `
+              <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm transition-all hover:shadow-md">
+                <div class="flex items-start gap-4">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${mentor.color} flex items-center justify-center flex-shrink-0">
+                    <span class="text-white font-bold text-2xl">${mentor.initial}</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <h3 class="font-bold text-slate-900">${mentor.name}</h3>
+                      <span class="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">✓ Verified</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-2">${mentor.title} • ${mentor.experience}</p>
+                    <div class="flex items-center gap-1 mb-2">
+                      <span class="text-amber-400">⭐</span>
+                      <span class="text-sm font-bold text-slate-900">${mentor.rating}</span>
+                      <span class="text-xs text-slate-500">(${mentor.reviews} reviews)</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-3">
+                      ${mentor.specialties.map(s => `<span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-lg font-medium">${s}</span>`).join('')}
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <div><span class="text-lg font-bold text-slate-900">$${mentor.price}</span><span class="text-xs text-slate-500">/session</span></div>
+                      <button onclick="showBookingModal('${mentor.name}', ${mentor.price})" class="bg-killurge-500 hover:bg-killurge-600 text-white text-sm font-semibold px-5 py-2 rounded-xl transition-colors">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function showBookingModal(name, price) {
+      const modal = document.createElement('div');
+      modal.id = 'booking-modal';
+      modal.className = 'fixed inset-0 z-50 flex items-end justify-center';
+      modal.innerHTML = `
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeBookingModal()"></div>
+        <div class="relative bg-white rounded-t-3xl p-6 w-full max-w-md mx-auto modal-content">
+          <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6"></div>
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Book Session</h3>
+          <p class="text-sm text-slate-500 mb-4">with ${name}</p>
+
+          <div class="mb-4">
+            <label class="text-xs font-semibold text-slate-700 mb-2 block">Select Date</label>
+            <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-2">
+              ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i) => `
+                <button class="flex-shrink-0 w-14 h-16 ${i === 0 ? 'bg-killurge-500 text-white' : 'bg-slate-100 text-slate-600'} rounded-xl flex flex-col items-center justify-center">
+                  <span class="text-xs opacity-80">${d}</span>
+                  <span class="text-lg font-bold">${23 + i}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="mb-6">
+            <label class="text-xs font-semibold text-slate-700 mb-2 block">Select Time</label>
+            <div class="grid grid-cols-3 gap-2">
+              ${['9:00 AM', '10:00 AM', '11:00 AM', '2:00 PM', '3:00 PM', '4:00 PM'].map((t, i) => `
+                <button class="py-2 px-3 ${i === 1 ? 'bg-killurge-500 text-white' : 'bg-slate-100 text-slate-600'} rounded-lg text-xs font-medium transition-colors">${t}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <button onclick="confirmBooking('${name}')" class="w-full bg-killurge-500 hover:bg-killurge-600 text-white font-bold py-4 rounded-xl transition-colors">Confirm Booking — $${price}</button>
+          <button onclick="closeBookingModal()" class="w-full text-slate-500 font-medium py-3 mt-2 text-sm">Cancel</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal')?.remove();
+    }
+
+    function confirmBooking(name) {
+      closeBookingModal();
+      showToast(`Session with ${name} booked successfully!`);
+    }
+
+    // ===== PROFILE =====
+    function renderProfile(container) {
+      container.innerHTML = `
+        <div class="space-y-6 pb-6">
+          <div class="text-center">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-killurge-400 to-killurge-600 mx-auto flex items-center justify-center mb-3 shadow-lg shadow-killurge-200">
+              ${userData?.photoURL ? `<img src="${userData.photoURL}" class="w-full h-full rounded-full object-cover" />` : `<span class="text-white font-bold text-2xl">${userData?.displayName?.[0] || 'Y'}</span>`}
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">${userData?.displayName || 'You'}</h2>
+            <p class="text-sm text-slate-500">Member since ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+            <div class="flex items-center justify-center gap-2 mt-2">
+              <span class="text-xs bg-killurge-50 text-killurge-600 px-3 py-1 rounded-full font-semibold">Level ${userData?.level || 1}</span>
+              <span class="text-xs bg-amber-50 text-amber-600 px-3 py-1 rounded-full font-semibold">${userData?.streak || 0} Day Streak</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+              <div class="w-8 h-8 rounded-lg bg-killurge-50 text-killurge-600 mx-auto mb-2 flex items-center justify-center text-sm">🏆</div>
+              <p class="text-2xl font-bold text-slate-900">${userData?.xp || 0}</p>
+              <p class="text-xs text-slate-500 mt-1">Total XP</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 mx-auto mb-2 flex items-center justify-center text-sm">🎯</div>
+              <p class="text-2xl font-bold text-slate-900">${userData?.completedTasks || 0}</p>
+              <p class="text-xs text-slate-500 mt-1">Tasks Done</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+              <div class="w-8 h-8 rounded-lg bg-killurge-50 text-killurge-600 mx-auto mb-2 flex items-center justify-center text-sm">💬</div>
+              <p class="text-2xl font-bold text-slate-900">8</p>
+              <p class="text-xs text-slate-500 mt-1">Posts</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 text-center shadow-sm">
+              <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 mx-auto mb-2 flex items-center justify-center text-sm">📅</div>
+              <p class="text-2xl font-bold text-slate-900">3</p>
+              <p class="text-xs text-slate-500 mt-1">Sessions</p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-sm">🔔</div>
+                <span class="text-sm font-semibold text-slate-800">Notifications</span>
+              </div>
+              <div class="w-11 h-6 bg-killurge-500 rounded-full relative"><div class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5 shadow-sm"></div></div>
+            </div>
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-sm">🌙</div>
+                <span class="text-sm font-semibold text-slate-800">Dark Mode</span>
+              </div>
+              <div class="w-11 h-6 bg-slate-300 rounded-full relative"><div class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 shadow-sm"></div></div>
+            </div>
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-sm">🛡️</div>
+                <span class="text-sm font-semibold text-slate-800">Privacy Mode</span>
+              </div>
+              <div class="w-11 h-6 bg-killurge-500 rounded-full relative"><div class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5 shadow-sm"></div></div>
+            </div>
+            <div class="p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center text-sm">👑</div>
+                <div>
+                  <span class="text-sm font-semibold text-slate-800">Premium Plan</span>
+                  <p class="text-xs text-slate-500">Free Tier</p>
+                </div>
+              </div>
+              <button class="text-xs bg-killurge-500 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-killurge-600 transition-colors">Upgrade</button>
+            </div>
+          </div>
+
+          <button onclick="signOutUser()" class="w-full bg-rose-50 border border-rose-200 text-rose-600 font-semibold py-3 rounded-xl text-sm hover:bg-rose-100 transition-colors flex items-center justify-center gap-2">
+            <span>🚪</span> Sign Out
+          </button>
+        </div>
+      `;
+    }
+
+    // ===== TOAST =====
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-xl shadow-xl z-50 flex items-center gap-2';
+      toast.innerHTML = `<span class="text-emerald-400">✓</span><span class="text-sm font-medium">${msg}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
