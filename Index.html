@@ -11,95 +11,131 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            killurge: {
-              50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc',
-              400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1',
-              800: '#075985', 900: '#0c4a6e',
-            },
-          }
-        }
-      }
-    }
-  </script>
   <style>
+    /* ----- CSS Variables (Light/Dark) ----- */
+    :root {
+      --bg-primary: #f0f4f8;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(255,255,255,0.7);
+      --bg-glass: rgba(255,255,255,0.6);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-color: rgba(203, 213, 225, 0.5);
+      --shadow: 0 8px 32px rgba(0,0,0,0.06);
+      --shadow-hover: 0 12px 48px rgba(0,0,0,0.10);
+      --gradient-hero: linear-gradient(135deg, #0c4a6e, #0284c7, #0ea5e9);
+      --gradient-accent: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      --gradient-warm: linear-gradient(135deg, #f59e0b, #f97316);
+      --gradient-cool: linear-gradient(135deg, #8b5cf6, #6366f1);
+      --gradient-success: linear-gradient(135deg, #10b981, #34d399);
+      --glow-color: rgba(14, 165, 233, 0.15);
+      --icon-filter: none;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0b1120;
+      --bg-secondary: #1e293b;
+      --bg-card: rgba(30, 41, 59, 0.8);
+      --bg-glass: rgba(30, 41, 59, 0.7);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --border-color: rgba(71, 85, 105, 0.5);
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+      --shadow-hover: 0 12px 48px rgba(0,0,0,0.6);
+      --gradient-hero: linear-gradient(135deg, #1e293b, #0f172a, #1e1b4b);
+      --gradient-accent: linear-gradient(135deg, #60a5fa, #38bdf8);
+      --gradient-warm: linear-gradient(135deg, #fbbf24, #fb923c);
+      --gradient-cool: linear-gradient(135deg, #a78bfa, #818cf8);
+      --gradient-success: linear-gradient(135deg, #34d399, #6ee7b7);
+      --glow-color: rgba(56, 189, 248, 0.15);
+      --icon-filter: brightness(0.9) saturate(1.2);
+    }
+
+    /* ----- Base ----- */
     * { -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Inter', system-ui, sans-serif; background: #f0f4f8; overflow-x: hidden; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    
-    /* Glassmorphism enhancements */
+
+    /* ----- Glass & Cards ----- */
     .glass {
-      background: rgba(255,255,255,0.72);
+      background: var(--bg-glass);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.3);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
     }
-    
-    .glass-dark {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.08);
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    
-    /* Enhanced animations */
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    /* ----- Animations ----- */
     .pulse-ring { animation: pulse-ring 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-    @keyframes pulse-ring { 
-      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.35); } 
-      70% { box-shadow: 0 0 0 16px rgba(14, 165, 233, 0); } 
-      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); } 
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 var(--glow-color); }
+      70% { box-shadow: 0 0 0 16px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
     }
-    
     .streak-flame { animation: flame 1.2s ease-in-out infinite alternate; }
-    @keyframes flame { 
-      from { transform: scale(1) rotate(-3deg); } 
-      to { transform: scale(1.12) rotate(3deg); } 
+    @keyframes flame {
+      from { transform: scale(1) rotate(-3deg); }
+      to { transform: scale(1.12) rotate(3deg); }
     }
-    
     .progress-fill { transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    
     .message-bubble { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @keyframes popIn { 
-      from { transform: scale(0.85) translateY(10px); opacity: 0; } 
-      to { transform: scale(1) translateY(0); opacity: 1; } 
+    @keyframes popIn {
+      from { transform: scale(0.85) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
     }
-    
     .slide-up { animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @keyframes slideUp { 
-      from { transform: translateY(30px); opacity: 0; } 
-      to { transform: translateY(0); opacity: 1; } 
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
-    
     .fade-in { animation: fadeIn 0.4s ease-out; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    
     .modal-overlay { animation: fadeIn 0.25s ease-out; }
     .modal-content { animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    
-    .xp-bar { 
-      background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 50%, #60a5fa 100%);
-      box-shadow: 0 0 20px rgba(14, 165, 233, 0.3);
+
+    /* ----- XP Bar ----- */
+    .xp-bar {
+      background: var(--gradient-accent);
+      box-shadow: 0 0 20px var(--glow-color);
     }
-    
+
+    /* ----- Typing Dots ----- */
     .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
     .typing-dot:nth-child(1) { animation-delay: -0.32s; }
     .typing-dot:nth-child(2) { animation-delay: -0.16s; }
     @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
-    
+
+    /* ----- Navigation ----- */
     .nav-item {
       transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
       position: relative;
     }
-    .nav-item.active { color: #0284c7; }
-    .nav-item.active .nav-icon { 
-      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+    .nav-item.active { color: #38bdf8; }
+    .nav-item.active .nav-icon {
+      background: var(--gradient-accent);
+      color: white;
       transform: scale(1.05);
+      box-shadow: 0 4px 16px var(--glow-color);
     }
     .nav-item.active::after {
       content: '';
@@ -107,109 +143,64 @@
       top: -2px;
       left: 50%;
       transform: translateX(-50%);
-      width: 20px;
+      width: 24px;
       height: 3px;
-      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      background: var(--gradient-accent);
       border-radius: 0 0 10px 10px;
     }
-    
     .nav-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
       transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color: var(--text-secondary);
     }
     .nav-item:hover .nav-icon {
       transform: translateY(-2px);
     }
-    
-    .mentor-card { 
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* ----- Custom Icons (2D Gradient) ----- */
+    .icon-gradient {
+      background: var(--gradient-accent);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+      font-weight: 900;
     }
-    .mentor-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    .icon-bg-gradient {
+      background: var(--gradient-accent);
+      border-radius: 14px;
+      padding: 8px;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px var(--glow-color);
     }
-    
-    .check-in-btn { 
-      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .check-in-btn:active { transform: scale(0.92); }
-    .check-in-btn:hover {
-      transform: translateY(-2px);
-    }
-    
-    .level-card {
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-      position: relative;
-      overflow: hidden;
-    }
-    .level-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.05), transparent);
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-    .level-card:hover::before {
-      opacity: 1;
-    }
-    .level-card:active { transform: scale(0.97); }
-    
-    .task-card {
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      position: relative;
-    }
-    .task-card:hover {
-      transform: translateX(4px);
-      border-color: #0ea5e9;
-    }
-    .task-card:active { transform: scale(0.98); }
-    
-    .stat-card {
-      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .stat-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
-    }
-    
+
+    /* ----- Misc ----- */
     .floating-shape {
       position: absolute;
       border-radius: 50%;
       opacity: 0.05;
       pointer-events: none;
-      animation: float 15s ease-in-out infinite;
+      animation: float 20s ease-in-out infinite;
     }
     @keyframes float {
       0%, 100% { transform: translate(0, 0) scale(1); }
       33% { transform: translate(30px, -20px) scale(1.1); }
       66% { transform: translate(-20px, 15px) scale(0.9); }
     }
-    
     .hero-gradient {
-      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #0ea5e9 100%);
+      background: var(--gradient-hero);
     }
-    
-    .glow-effect {
-      position: relative;
-    }
-    .glow-effect::after {
-      content: '';
-      position: absolute;
-      inset: -2px;
-      background: linear-gradient(135deg, #0ea5e9, #38bdf8, #0ea5e9);
-      border-radius: inherit;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-      z-index: -1;
-      filter: blur(8px);
-    }
-    .glow-effect:hover::after {
-      opacity: 0.6;
-    }
-    
     .custom-scrollbar::-webkit-scrollbar {
       width: 4px;
     }
@@ -217,12 +208,67 @@
       background: transparent;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #bae6fd;
+      background: var(--text-muted);
       border-radius: 10px;
+    }
+
+    /* Dark mode toggle */
+    .theme-toggle {
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .theme-toggle:hover {
+      transform: rotate(20deg) scale(1.1);
+    }
+
+    /* Button gradient */
+    .btn-primary {
+      background: var(--gradient-accent);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+      box-shadow: 0 4px 16px var(--glow-color);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px var(--glow-color);
+    }
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    /* Inputs */
+    input, textarea {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 18px;
+      padding: 12px 16px;
+      transition: all 0.3s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px var(--glow-color);
+    }
+
+    /* Badge */
+    .badge {
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
     }
   </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-white to-slate-100 text-slate-800">
+<body>
   <div id="root"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -230,7 +276,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // ===== FIREBASE CONFIG =====
+    // ===== FIREBASE CONFIG (unchanged) =====
     const firebaseConfig = {
       apiKey: "AIzaSyAFruLOXviLzTYA78WpEWavjxP-LHfe4jI",
       authDomain: "killurge-bc2da.firebaseapp.com",
@@ -266,14 +312,28 @@
     };
     const guestCheckIn = { mood: 'good' };
 
-    // Auth state listener
+    // Theme handling
+    function getPreferredTheme() {
+      const stored = localStorage.getItem('killurge-theme');
+      if (stored) return stored;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    let currentTheme = getPreferredTheme();
+    function setTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('killurge-theme', theme);
+    }
+    setTheme(currentTheme);
+    function toggleTheme() {
+      setTheme(currentTheme === 'light' ? 'dark' : 'light');
+      renderApp(); // re-render to update toggle icon
+    }
+
+    // Auth
     auth.getRedirectResult().then((result) => {
-      if (result.user) {
-        console.log('Redirect sign-in successful:', result.user.displayName);
-      }
-    }).catch((error) => {
-      console.error('Redirect error:', error);
-    });
+      if (result.user) console.log('Redirect sign-in successful:', result.user.displayName);
+    }).catch((error) => console.error('Redirect error:', error));
 
     auth.onAuthStateChanged(async (user) => {
       currentUser = user;
@@ -323,34 +383,34 @@
       modal.className = 'fixed inset-0 z-[60] flex items-end justify-center modal-overlay';
       modal.innerHTML = `
         <div class="absolute inset-0 bg-black/50 backdrop-blur-lg" onclick="closeAuthModal()"></div>
-        <div class="relative bg-white rounded-t-[32px] p-8 w-full max-w-md mx-auto modal-content shadow-2xl">
-          <div class="w-14 h-1.5 bg-slate-200 rounded-full mx-auto mb-6"></div>
+        <div class="relative bg-[var(--bg-secondary)] rounded-t-[32px] p-8 w-full max-w-md mx-auto modal-content shadow-2xl border-t border-[var(--border-color)]">
+          <div class="w-14 h-1.5 bg-[var(--text-muted)] rounded-full mx-auto mb-6"></div>
           <div class="text-center mb-6">
-            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-killurge-400 via-killurge-500 to-killurge-600 mx-auto flex items-center justify-center mb-5 shadow-2xl shadow-killurge-200/50">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] mx-auto flex items-center justify-center mb-5 shadow-2xl shadow-[var(--glow-color)]">
               <span class="text-4xl">🔥</span>
             </div>
-            <h3 class="text-2xl font-bold text-slate-900 mb-2">Sign in to ${actionName}</h3>
-            <p class="text-sm text-slate-500 leading-relaxed">Create your account to track progress, save data, and unlock all features.</p>
+            <h3 class="text-2xl font-extrabold text-[var(--text-primary)] mb-2">Sign in to ${actionName}</h3>
+            <p class="text-sm text-[var(--text-secondary)] leading-relaxed">Create your account to track progress, save data, and unlock all features.</p>
           </div>
           <div class="space-y-3 mb-6">
-            <div class="flex items-center gap-4 bg-gradient-to-r from-killurge-50 to-blue-50 rounded-2xl p-4 border border-killurge-100">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center text-white text-sm shadow-lg">⚡</div>
-              <div><p class="text-sm text-slate-800 font-semibold">Save your streak & progress</p><p class="text-xs text-slate-500">Never lose your data</p></div>
+            <div class="flex items-center gap-4 bg-[var(--bg-primary)] rounded-2xl p-4 border border-[var(--border-color)]">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center text-white shadow-lg">⚡</div>
+              <div><p class="text-sm font-bold text-[var(--text-primary)]">Save your streak & progress</p><p class="text-xs text-[var(--text-muted)]">Never lose your data</p></div>
             </div>
-            <div class="flex items-center gap-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-4 border border-emerald-100">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-sm shadow-lg">🛡️</div>
-              <div><p class="text-sm text-slate-800 font-semibold">Anonymous Community</p><p class="text-xs text-slate-500">Stigma-free support</p></div>
+            <div class="flex items-center gap-4 bg-[var(--bg-primary)] rounded-2xl p-4 border border-[var(--border-color)]">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#10b981] to-[#34d399] flex items-center justify-center text-white shadow-lg">🛡️</div>
+              <div><p class="text-sm font-bold text-[var(--text-primary)]">Anonymous Community</p><p class="text-xs text-[var(--text-muted)]">Stigma-free support</p></div>
             </div>
-            <div class="flex items-center gap-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-4 border border-amber-100">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white text-sm shadow-lg">👥</div>
-              <div><p class="text-sm text-slate-800 font-semibold">Book Mentor Sessions</p><p class="text-xs text-slate-500">Professional guidance</p></div>
+            <div class="flex items-center gap-4 bg-[var(--bg-primary)] rounded-2xl p-4 border border-[var(--border-color)]">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#f59e0b] to-[#f97316] flex items-center justify-center text-white shadow-lg">👥</div>
+              <div><p class="text-sm font-bold text-[var(--text-primary)]">Book Mentor Sessions</p><p class="text-xs text-[var(--text-muted)]">Professional guidance</p></div>
             </div>
           </div>
-          <button onclick="signInWithGoogle()" class="w-full bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-3 shadow-xl shadow-killurge-200/50 hover:shadow-2xl hover:shadow-killurge-300/50">
+          <button onclick="signInWithGoogle()" class="w-full btn-primary flex items-center justify-center gap-3 py-4">
             <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#ffffff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.33v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.11z"/><path fill="#ffffff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#ffffff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#ffffff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
             Continue with Google
           </button>
-          <button onclick="closeAuthModal()" class="w-full text-slate-500 font-medium py-3 mt-3 text-sm hover:text-slate-700 transition-colors">Continue browsing as guest</button>
+          <button onclick="closeAuthModal()" class="w-full text-[var(--text-secondary)] font-medium py-3 mt-3 text-sm hover:text-[var(--text-primary)] transition-colors">Continue browsing as guest</button>
         </div>
       `;
       document.body.appendChild(modal);
@@ -358,49 +418,6 @@
 
     function closeAuthModal() {
       document.getElementById('auth-modal')?.remove();
-    }
-
-    // ===== LOGIN =====
-    function renderLogin() {
-      document.getElementById('root').innerHTML = `
-        <div class="min-h-screen hero-gradient flex items-center justify-center px-6 relative overflow-hidden">
-          <div class="floating-shape w-64 h-64 bg-white top-10 -left-20"></div>
-          <div class="floating-shape w-96 h-96 bg-white bottom-10 -right-20"></div>
-          <div class="floating-shape w-48 h-48 bg-white top-1/2 left-1/2 -translate-x-1/2"></div>
-          <div class="w-full max-w-sm relative z-10">
-            <div class="text-center mb-12">
-              <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-killurge-400 via-killurge-500 to-killurge-700 mx-auto flex items-center justify-center mb-6 shadow-2xl shadow-killurge-500/40">
-                <span class="text-5xl">🔥</span>
-              </div>
-              <h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight">Killurge</h1>
-              <p class="text-killurge-100 text-sm font-light">Break the cycle. Reclaim your life.</p>
-            </div>
-            <div class="space-y-4 mb-10">
-              <div class="flex items-center gap-4 bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-4 shadow-xl">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center flex-shrink-0 text-white text-lg shadow-lg">⚡</div>
-                <div><p class="text-white font-semibold text-sm">AI Accountability Coach</p><p class="text-killurge-200 text-xs">24/7 support when you need it most</p></div>
-              </div>
-              <div class="flex items-center gap-4 bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-4 shadow-xl">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center flex-shrink-0 text-white text-lg shadow-lg">🛡️</div>
-                <div><p class="text-white font-semibold text-sm">Anonymous Community</p><p class="text-killurge-200 text-xs">Stigma-free support from real people</p></div>
-              </div>
-              <div class="flex items-center gap-4 bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-4 shadow-xl">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center flex-shrink-0 text-white text-lg shadow-lg">👥</div>
-                <div><p class="text-white font-semibold text-sm">Verified Mentors</p><p class="text-killurge-200 text-xs">Professional guidance at your pace</p></div>
-              </div>
-              <div class="flex items-center gap-4 bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-4 shadow-xl">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-400 to-rose-600 flex items-center justify-center flex-shrink-0 text-white text-lg shadow-lg">🔒</div>
-                <div><p class="text-white font-semibold text-sm">Privacy First</p><p class="text-killurge-200 text-xs">Your data stays encrypted and yours</p></div>
-              </div>
-            </div>
-            <button onclick="signInWithGoogle()" class="w-full bg-white hover:bg-slate-50 text-slate-900 font-bold py-4 rounded-2xl transition-all flex items-center justify-center gap-3 shadow-2xl shadow-black/20 hover:shadow-2xl hover:shadow-black/30 transform hover:-translate-y-0.5">
-              <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.33v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.11z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-              Continue with Google
-            </button>
-            <p class="text-center text-killurge-200 text-xs mt-5">By continuing, you agree to our Terms of Service and Privacy Policy</p>
-          </div>
-        </div>
-      `;
     }
 
     async function signInWithGoogle() {
@@ -421,11 +438,10 @@
     // ===== MAIN APP =====
     async function renderApp() {
       dailyInsight = getDailyInsight();
-
       const xpPercent = Math.min((userData.xp / (userData.level * 500)) * 100, 100);
 
       document.getElementById('root').innerHTML = `
-        <div class="max-w-md mx-auto min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 shadow-2xl relative pb-28">
+        <div class="max-w-md mx-auto min-h-screen bg-[var(--bg-primary)] shadow-2xl relative pb-28 transition-colors duration-300">
           ${renderHeader(xpPercent)}
           <main class="px-5 pt-4" id="main-content"></main>
           ${renderNav()}
@@ -435,41 +451,43 @@
     }
 
     function renderHeader(xpPercent) {
+      const themeIcon = currentTheme === 'light' ? '🌙' : '☀️';
       return `
-        <header class="sticky top-0 z-40 glass border-b border-white/50 px-5 py-4 shadow-sm">
+        <header class="sticky top-0 z-40 glass px-5 py-4 shadow-sm">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-killurge-500 via-killurge-600 to-killurge-700 flex items-center justify-center shadow-lg shadow-killurge-200/50">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center shadow-lg shadow-[var(--glow-color)]">
                 <span class="text-xl">🔥</span>
               </div>
               <div>
-                <h1 class="font-extrabold text-lg text-slate-900 leading-tight tracking-tight">Killurge</h1>
-                <p class="text-xs text-slate-500 font-medium">Day ${userData.streak || 0} of Recovery</p>
+                <h1 class="font-extrabold text-lg text-[var(--text-primary)] leading-tight tracking-tight">Killurge</h1>
+                <p class="text-xs text-[var(--text-secondary)] font-medium">Day ${userData.streak || 0} of Recovery</p>
               </div>
             </div>
             <div class="flex items-center gap-3">
-              <div class="flex items-center gap-1.5 bg-gradient-to-r from-amber-50 to-orange-50 px-3.5 py-1.5 rounded-full border border-amber-200 shadow-sm">
+              <div class="flex items-center gap-1.5 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/30 dark:to-orange-900/30 px-3.5 py-1.5 rounded-full border border-amber-200 dark:border-amber-700 shadow-sm">
                 <span class="text-sm streak-flame">🔥</span>
-                <span class="text-sm font-extrabold text-amber-700">${userData.streak || 0}</span>
+                <span class="text-sm font-extrabold text-amber-700 dark:text-amber-400">${userData.streak || 0}</span>
               </div>
-              <button onclick="${isGuest ? 'showAuthModal(\'view your profile\', () => switchView(\'profile\'))' : 'switchView(\'profile\')'}" class="w-10 h-10 rounded-full bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center overflow-hidden shadow-md shadow-killurge-200/50 hover:shadow-lg hover:shadow-killurge-300/50 transition-all">
+              <button onclick="toggleTheme()" class="theme-toggle text-2xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">${themeIcon}</button>
+              <button onclick="${isGuest ? 'showAuthModal(\'view your profile\', () => switchView(\'profile\'))' : 'switchView(\'profile\')'}" class="w-10 h-10 rounded-full bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center overflow-hidden shadow-md shadow-[var(--glow-color)] hover:shadow-lg transition-all">
                 ${userData.photoURL ? `<img src="${userData.photoURL}" class="w-full h-full object-cover" />` : '<span class="text-sm font-extrabold text-white">' + (userData.displayName?.[0] || 'G') + '</span>'}
               </button>
             </div>
           </div>
           <div class="mt-4">
             <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-500 font-medium">Level ${userData.level || 1}</span>
-              <span class="text-killurge-600 font-extrabold">${userData.xp || 0} / ${userData.level * 500 || 500} XP</span>
+              <span class="text-[var(--text-secondary)] font-medium">Level ${userData.level || 1}</span>
+              <span class="text-[#38bdf8] font-extrabold">${userData.xp || 0} / ${userData.level * 500 || 500} XP</span>
             </div>
-            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+            <div class="h-2.5 bg-[var(--bg-primary)] rounded-full overflow-hidden shadow-inner">
               <div class="h-full xp-bar rounded-full progress-fill" style="width: ${xpPercent}%"></div>
             </div>
           </div>
           ${isGuest ? `
-          <div class="mt-3 bg-gradient-to-r from-killurge-50 to-blue-50 border border-killurge-200 rounded-2xl px-4 py-2.5 flex items-center justify-between shadow-sm">
-            <span class="text-xs text-killurge-700 font-medium flex items-center gap-2"><span>👋</span> Browsing as guest</span>
-            <button onclick="showAuthModal('save your progress', () => {})" class="text-xs bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white px-4 py-1.5 rounded-xl font-semibold shadow-md shadow-killurge-200/50 transition-all">Sign In</button>
+          <div class="mt-3 bg-gradient-to-r from-[#0ea5e9]/10 to-[#38bdf8]/10 dark:from-[#0ea5e9]/20 dark:to-[#38bdf8]/20 border border-[#0ea5e9]/20 dark:border-[#0ea5e9]/30 rounded-2xl px-4 py-2.5 flex items-center justify-between shadow-sm">
+            <span class="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-2"><span>👋</span> Browsing as guest</span>
+            <button onclick="showAuthModal('save your progress', () => {})" class="btn-primary text-xs px-4 py-1.5">Sign In</button>
           </div>
           ` : ''}
         </header>
@@ -485,11 +503,11 @@
         { id: 'mentors', label: 'Mentors', icon: '👨‍⚕️' },
       ];
       return `
-        <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-100 px-2 pt-2 pb-4 z-50 max-w-md mx-auto shadow-2xl shadow-black/5">
+        <nav class="fixed bottom-0 left-0 right-0 bg-[var(--bg-secondary)]/95 backdrop-blur-xl border-t border-[var(--border-color)] px-2 pt-2 pb-4 z-50 max-w-md mx-auto shadow-2xl shadow-black/5">
           <div class="flex items-center justify-around">
             ${items.map(item => `
-              <button onclick="switchView('${item.id}')" class="nav-item flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl ${currentView === item.id ? 'active' : 'text-slate-400'}">
-                <div class="nav-icon w-11 h-11 rounded-2xl flex items-center justify-center transition-all text-lg bg-slate-50">${item.icon}</div>
+              <button onclick="switchView('${item.id}')" class="nav-item flex flex-col items-center gap-1 py-1.5 px-3 rounded-2xl ${currentView === item.id ? 'active' : 'text-[var(--text-muted)]'}">
+                <div class="nav-icon text-lg">${item.icon}</div>
                 <span class="text-[10px] font-semibold">${item.label}</span>
               </button>
             `).join('')}
@@ -503,10 +521,10 @@
       const main = document.getElementById('main-content');
       document.querySelectorAll('.nav-item').forEach(el => {
         el.classList.remove('active');
-        el.classList.add('text-slate-400');
+        el.classList.add('text-[var(--text-muted)]');
       });
       const activeBtn = document.querySelector(`[onclick="switchView('${view}')"]`);
-      if (activeBtn) { activeBtn.classList.add('active'); activeBtn.classList.remove('text-slate-400'); }
+      if (activeBtn) { activeBtn.classList.add('active'); activeBtn.classList.remove('text-[var(--text-muted)]'); }
 
       switch(view) {
         case 'home': renderHome(main); break;
@@ -523,20 +541,20 @@
       const completedCount = tasks.filter(t => t.completed).length;
       const moods = [
         { id: 'great', emoji: '😊', label: 'Great', color: 'from-emerald-400 to-emerald-600' },
-        { id: 'good', emoji: '🙂', label: 'Good', color: 'from-killurge-400 to-killurge-600' },
+        { id: 'good', emoji: '🙂', label: 'Good', color: 'from-[#0ea5e9] to-[#38bdf8]' },
         { id: 'okay', emoji: '😐', label: 'Okay', color: 'from-amber-400 to-amber-600' },
         { id: 'struggling', emoji: '😔', label: 'Struggling', color: 'from-rose-400 to-rose-600' },
       ];
 
       container.innerHTML = `
         <div class="space-y-6 pb-6">
-          <div class="hero-gradient rounded-3xl p-6 text-white shadow-2xl shadow-killurge-200/40 relative overflow-hidden">
+          <div class="hero-gradient rounded-3xl p-6 text-white shadow-2xl shadow-[var(--glow-color)] relative overflow-hidden">
             <div class="floating-shape w-48 h-48 bg-white top-0 -right-12"></div>
             <div class="floating-shape w-32 h-32 bg-white bottom-0 -left-12"></div>
             <div class="relative z-10">
               <div class="flex items-start justify-between mb-5">
                 <div>
-                  <p class="text-killurge-100 text-sm font-medium mb-1 flex items-center gap-2"><span>🌅</span> Daily Check-in</p>
+                  <p class="text-[#bae6fd] text-sm font-medium mb-1 flex items-center gap-2"><span>🌅</span> Daily Check-in</p>
                   <h2 class="text-2xl font-extrabold">${checkInData ? 'You are feeling ' + checkInData.mood + ' today' : 'How are you feeling?'}</h2>
                 </div>
                 <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md text-3xl shadow-lg">❤️</div>
@@ -552,7 +570,7 @@
                 </div>
               ` : `
                 <div class="bg-white/15 rounded-2xl p-4 backdrop-blur-md border border-white/20 shadow-lg">
-                  <p class="text-sm text-killurge-100 font-medium">✅ Check-in recorded! Keep building that streak.</p>
+                  <p class="text-sm text-[#e0f2fe] font-medium">✅ Check-in recorded! Keep building that streak.</p>
                 </div>
               `}
             </div>
@@ -560,49 +578,45 @@
 
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-extrabold text-slate-900">Today's Tasks</h3>
-              <span class="text-xs text-killurge-600 font-bold bg-gradient-to-r from-killurge-50 to-blue-50 px-3 py-1.5 rounded-xl border border-killurge-100">${completedCount}/${tasks.length} Done</span>
+              <h3 class="font-extrabold text-[var(--text-primary)]">Today's Tasks</h3>
+              <span class="text-xs text-[#38bdf8] font-bold bg-[var(--bg-primary)] px-3 py-1.5 rounded-xl border border-[var(--border-color)]">${completedCount}/${tasks.length} Done</span>
             </div>
             <div class="space-y-2.5">
               ${tasks.map(task => `
-                <div onclick="requireAuth('complete tasks', () => toggleTask('${task.id}'))" class="task-card flex items-center gap-4 rounded-2xl p-4 cursor-pointer transition-all ${task.completed ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 shadow-sm' : 'bg-white border border-slate-200 shadow-sm hover:border-killurge-300'}">
-                  <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition-all ${task.completed ? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-md' : 'border-2 border-slate-300'}">${task.completed ? '✓' : task.icon}</div>
+                <div onclick="requireAuth('complete tasks', () => toggleTask('${task.id}'))" class="task-card flex items-center gap-4 rounded-2xl p-4 cursor-pointer transition-all ${task.completed ? 'bg-gradient-to-r from-emerald-50/50 to-teal-50/50 dark:from-emerald-900/20 dark:to-teal-900/20 border border-emerald-200 dark:border-emerald-800' : 'card'}">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition-all ${task.completed ? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-md' : 'border-2 border-[var(--border-color)] text-[var(--text-secondary)]'}">${task.completed ? '✓' : task.icon}</div>
                   <div class="flex-1 min-w-0">
-                    <p class="font-semibold text-sm ${task.completed ? 'text-emerald-800 line-through opacity-60' : 'text-slate-800'}">${task.title}</p>
-                    ${!task.completed ? `<p class="text-xs text-slate-400 mt-0.5">${task.time}</p>` : ''}
+                    <p class="font-semibold text-sm ${task.completed ? 'text-[var(--text-muted)] line-through opacity-60' : 'text-[var(--text-primary)]'}">${task.title}</p>
+                    ${!task.completed ? `<p class="text-xs text-[var(--text-muted)] mt-0.5">${task.time}</p>` : ''}
                   </div>
-                  <span class="text-xs font-bold ${task.completed ? 'text-emerald-600' : 'text-slate-400'}">+${task.xp} XP</span>
+                  <span class="text-xs font-bold ${task.completed ? 'text-emerald-500' : 'text-[var(--text-muted)]'}">+${task.xp} XP</span>
                 </div>
               `).join('')}
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <div class="stat-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-              <div class="flex items-center gap-2 mb-2">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white shadow-md">🛡️</div>
-                <span class="text-xs text-slate-500 font-medium">Clean Days</span>
-              </div>
-              <p class="text-3xl font-extrabold text-slate-900">${userData.cleanDays || 0}</p>
-              <p class="text-xs text-emerald-600 mt-1 font-semibold">Best: ${userData.longestStreak || 0}</p>
+            <div class="card p-5 text-center">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white mx-auto mb-3 flex items-center justify-center shadow-md">🛡️</div>
+              <p class="text-3xl font-extrabold text-[var(--text-primary)]">${userData.cleanDays || 0}</p>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 font-medium">Clean Days</p>
+              <p class="text-xs text-emerald-500 dark:text-emerald-400 font-semibold">Best: ${userData.longestStreak || 0}</p>
             </div>
-            <div class="stat-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-              <div class="flex items-center gap-2 mb-2">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center text-white shadow-md">⚡</div>
-                <span class="text-xs text-slate-500 font-medium">Triggers Avoided</span>
-              </div>
-              <p class="text-3xl font-extrabold text-slate-900">${userData.triggersAvoided || 0}</p>
-              <p class="text-xs text-killurge-600 mt-1 font-semibold">This week</p>
+            <div class="card p-5 text-center">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] text-white mx-auto mb-3 flex items-center justify-center shadow-md">⚡</div>
+              <p class="text-3xl font-extrabold text-[var(--text-primary)]">${userData.triggersAvoided || 0}</p>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 font-medium">Triggers Avoided</p>
+              <p class="text-xs text-[#38bdf8] font-semibold">This week</p>
             </div>
           </div>
 
           ${dailyInsight ? `
-            <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
+            <div class="card p-5 bg-gradient-to-r from-amber-50/50 to-orange-50/50 dark:from-amber-900/20 dark:to-orange-900/20 border-amber-200 dark:border-amber-800">
               <div class="flex items-start gap-4">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-400 flex items-center justify-center flex-shrink-0 mt-0.5 text-white shadow-md">💡</div>
                 <div>
-                  <p class="font-extrabold text-amber-900 text-sm mb-1">Daily Insight</p>
-                  <p class="text-sm text-amber-800 leading-relaxed">${dailyInsight}</p>
+                  <p class="font-extrabold text-amber-900 dark:text-amber-400 text-sm mb-1">Daily Insight</p>
+                  <p class="text-sm text-amber-800 dark:text-amber-300 leading-relaxed">${dailyInsight}</p>
                 </div>
               </div>
             </div>
@@ -665,7 +679,7 @@
     function renderLevels(container) {
       const levels = [
         { range: '1-3', title: 'Recovery Foundation', desc: 'Trigger awareness, self-discipline, and habit tracking setup', icon: '🌱', color: 'from-emerald-400 to-emerald-600', status: 'completed', progress: 100 },
-        { range: '4-7', title: 'Addiction-Specific Tracks', desc: 'Pornography, alcohol, smoking, and social media recovery programs', icon: '🛤️', color: 'from-killurge-400 to-killurge-600', status: 'in-progress', progress: 45, tags: ['Pornography', 'Alcohol', 'Social Media'] },
+        { range: '4-7', title: 'Addiction-Specific Tracks', desc: 'Pornography, alcohol, smoking, and social media recovery programs', icon: '🛤️', color: 'from-[#0ea5e9] to-[#38bdf8]', status: 'in-progress', progress: 45, tags: ['Pornography', 'Alcohol', 'Social Media'] },
         { range: '8-9', title: 'Education & Knowledge Hub', desc: 'Expert content, testimonies, and behavioral science education', icon: '🎓', color: 'from-slate-400 to-slate-600', status: 'locked', progress: 0 },
         { range: '10', title: 'One-on-One Mentorship', desc: 'Live sessions with verified recovery mentors and personalized plans', icon: '👨‍🏫', color: 'from-slate-400 to-slate-600', status: 'locked', progress: 0 },
       ];
@@ -673,38 +687,38 @@
       container.innerHTML = `
         <div class="space-y-4 pb-6">
           <div class="mb-5">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Recovery Path</h2>
-            <p class="text-sm text-slate-500">Complete levels to unlock new programs and features</p>
+            <h2 class="text-2xl font-extrabold text-[var(--text-primary)] mb-1">Recovery Path</h2>
+            <p class="text-sm text-[var(--text-secondary)]">Complete levels to unlock new programs and features</p>
           </div>
           ${levels.map(level => `
-            <div class="level-card bg-white rounded-3xl p-5 shadow-sm relative ${level.status === 'in-progress' ? 'border-2 border-killurge-300 shadow-lg shadow-killurge-100/50' : 'border border-slate-200'} ${level.status === 'locked' ? 'opacity-75' : ''}">
-              ${level.status === 'in-progress' ? '<div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-killurge-50 to-blue-50 rounded-full -mr-12 -mt-12"></div>' : ''}
+            <div class="level-card card p-5 relative ${level.status === 'in-progress' ? 'border-2 border-[#38bdf8] shadow-lg shadow-[var(--glow-color)]' : ''} ${level.status === 'locked' ? 'opacity-75' : ''}">
+              ${level.status === 'in-progress' ? '<div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#0ea5e9]/10 to-[#38bdf8]/10 rounded-full -mr-12 -mt-12"></div>' : ''}
               ${level.status === 'completed' ? '<div class="absolute top-3 right-3 text-emerald-500 text-xl">✅</div>' : ''}
               <div class="relative z-10">
                 <div class="flex items-center justify-between mb-3">
                   <div class="flex items-center gap-3">
-                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl text-3xl ${level.status === 'locked' ? 'bg-slate-200' : 'bg-gradient-to-br ' + level.color} ${level.status === 'in-progress' ? 'pulse-ring' : ''}">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl text-3xl ${level.status === 'locked' ? 'bg-[var(--bg-primary)]' : 'bg-gradient-to-br ' + level.color} ${level.status === 'in-progress' ? 'pulse-ring' : ''}">
                       ${level.status === 'locked' ? '🔒' : level.icon}
                     </div>
                     <div>
-                      <span class="text-xs font-extrabold uppercase tracking-wider ${level.status === 'locked' ? 'text-slate-400' : level.color.includes('emerald') ? 'text-emerald-600' : 'text-killurge-600'}">Level ${level.range}</span>
-                      <h3 class="font-extrabold ${level.status === 'locked' ? 'text-slate-500' : 'text-slate-900'}">${level.title}</h3>
+                      <span class="text-xs font-extrabold uppercase tracking-wider ${level.status === 'locked' ? 'text-[var(--text-muted)]' : level.color.includes('emerald') ? 'text-emerald-500' : 'text-[#38bdf8]'}">Level ${level.range}</span>
+                      <h3 class="font-extrabold text-[var(--text-primary)]">${level.title}</h3>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1 ${level.status === 'completed' ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200' : level.status === 'in-progress' ? 'bg-gradient-to-r from-killurge-50 to-blue-50 border border-killurge-200' : 'bg-slate-100 border border-slate-200'} px-3 py-1.5 rounded-xl">
-                    <span class="text-xs font-extrabold ${level.status === 'completed' ? 'text-emerald-700' : level.status === 'in-progress' ? 'text-killurge-700' : 'text-slate-400'}">
+                  <div class="flex items-center gap-1 ${level.status === 'completed' ? 'bg-emerald-50/50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800' : level.status === 'in-progress' ? 'bg-[#0ea5e9]/10 border border-[#0ea5e9]/20' : 'bg-[var(--bg-primary)] border border-[var(--border-color))'} px-3 py-1.5 rounded-xl">
+                    <span class="text-xs font-extrabold ${level.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : level.status === 'in-progress' ? 'text-[#38bdf8]' : 'text-[var(--text-muted)]'}">
                       ${level.status === 'completed' ? '✓ Completed' : level.status === 'in-progress' ? '⟳ In Progress' : '🔒 Locked'}
                     </span>
                   </div>
                 </div>
-                <p class="text-sm mb-3 ${level.status === 'locked' ? 'text-slate-400' : 'text-slate-600'}">${level.desc}</p>
+                <p class="text-sm mb-3 text-[var(--text-secondary)]">${level.desc}</p>
                 <div class="flex items-center gap-3">
-                  <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden shadow-inner">
-                    <div class="h-full rounded-full progress-fill ${level.status === 'locked' ? 'bg-slate-300' : level.color.includes('emerald') ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'xp-bar'}" style="width: ${level.progress}%"></div>
+                  <div class="flex-1 h-2.5 bg-[var(--bg-primary)] rounded-full overflow-hidden shadow-inner">
+                    <div class="h-full rounded-full progress-fill ${level.status === 'locked' ? 'bg-[var(--text-muted)]' : level.color.includes('emerald') ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'xp-bar'}" style="width: ${level.progress}%"></div>
                   </div>
-                  <span class="text-xs font-extrabold ${level.status === 'locked' ? 'text-slate-400' : level.color.includes('emerald') ? 'text-emerald-600' : 'text-killurge-600'}">${level.progress}%</span>
+                  <span class="text-xs font-extrabold ${level.status === 'locked' ? 'text-[var(--text-muted)]' : level.color.includes('emerald') ? 'text-emerald-500' : 'text-[#38bdf8]'}">${level.progress}%</span>
                 </div>
-                ${level.tags ? `<div class="mt-3 flex flex-wrap gap-2">${level.tags.map(t => `<span class="text-xs bg-gradient-to-r from-slate-50 to-slate-100 text-slate-600 px-3 py-1.5 rounded-xl font-semibold border border-slate-200">${t}</span>`).join('')}</div>` : ''}
+                ${level.tags ? `<div class="mt-3 flex flex-wrap gap-2">${level.tags.map(t => `<span class="text-xs bg-[var(--bg-primary)] text-[var(--text-secondary)] px-3 py-1.5 rounded-xl font-semibold border border-[var(--border-color)]">${t}</span>`).join('')}</div>` : ''}
               </div>
             </div>
           `).join('')}
@@ -717,65 +731,65 @@
       container.innerHTML = `
         <div class="space-y-4 pb-6">
           <div class="mb-4">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-1">AI Coach</h2>
-            <p class="text-sm text-slate-500">Your 24/7 accountability partner</p>
+            <h2 class="text-2xl font-extrabold text-[var(--text-primary)] mb-1">AI Coach</h2>
+            <p class="text-sm text-[var(--text-secondary)]">Your 24/7 accountability partner</p>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-3xl shadow-lg overflow-hidden">
+          <div class="card overflow-hidden">
             <div class="hero-gradient px-5 py-5 flex items-center gap-3 shadow-lg">
               <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-md text-2xl shadow-lg">🤖</div>
               <div>
                 <h3 class="font-extrabold text-white">Killurge Coach</h3>
                 <div class="flex items-center gap-1.5">
                   <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse"></span>
-                  <span class="text-xs text-killurge-100 font-medium">Online now</span>
+                  <span class="text-xs text-[#bae6fd] font-medium">Online now</span>
                 </div>
               </div>
             </div>
 
-            <div id="chat-messages" class="p-5 space-y-4 h-80 overflow-y-auto hide-scrollbar bg-gradient-to-b from-slate-50 to-white custom-scrollbar">
+            <div id="chat-messages" class="p-5 space-y-4 h-80 overflow-y-auto hide-scrollbar bg-[var(--bg-primary)] custom-scrollbar">
               <div class="flex gap-3 message-bubble">
-                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center flex-shrink-0 text-white shadow-md">🤖</div>
-                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-3.5 shadow-sm max-w-[80%]">
-                  <p class="text-sm text-slate-700 leading-relaxed">Hey ${userData?.displayName?.split(' ')[0] || 'there'}! I am your Killurge Coach. I am here to support your recovery journey. How are you feeling today?</p>
-                  <span class="text-xs text-slate-400 mt-1.5 block">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center flex-shrink-0 text-white shadow-md">🤖</div>
+                <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl rounded-tl-sm px-5 py-3.5 shadow-sm max-w-[80%]">
+                  <p class="text-sm text-[var(--text-primary)] leading-relaxed">Hey ${userData?.displayName?.split(' ')[0] || 'there'}! I am your Killurge Coach. I am here to support your recovery journey. How are you feeling today?</p>
+                  <span class="text-xs text-[var(--text-muted)] mt-1.5 block">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
                 </div>
               </div>
             </div>
 
-            <div class="p-4 border-t border-slate-100 bg-white">
+            <div class="p-4 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]">
               <div class="flex gap-2">
                 <input type="text" id="chat-input" placeholder="Type a message..." 
-                  class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-5 py-3.5 text-sm focus:ring-2 focus:ring-killurge-300 focus:border-killurge-300 focus:outline-none transition-all"
+                  class="flex-1 rounded-2xl px-5 py-3.5 text-sm focus:ring-2 focus:ring-[#38bdf8] focus:border-[#38bdf8] outline-none transition-all"
                   onkeypress="if(event.key==='Enter') sendChatMessage()" />
-                <button onclick="sendChatMessage()" class="w-13 h-13 bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white rounded-2xl flex items-center justify-center transition-all shadow-lg shadow-killurge-200/50 text-xl">➤</button>
+                <button onclick="sendChatMessage()" class="btn-primary w-13 h-13 flex items-center justify-center text-xl">➤</button>
               </div>
               <div class="flex gap-2 mt-3 overflow-x-auto hide-scrollbar pb-1">
                 ${['I need motivation', 'Feeling triggered', 'Had a relapse', 'Cannot sleep'].map(r => `
-                  <button onclick="quickReply('${r}')" class="whitespace-nowrap text-xs bg-gradient-to-r from-slate-50 to-slate-100 hover:from-slate-100 hover:to-slate-200 text-slate-600 px-4 py-2 rounded-xl font-medium border border-slate-200 transition-all">${r}</button>
+                  <button onclick="quickReply('${r}')" class="whitespace-nowrap text-xs bg-[var(--bg-primary)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] px-4 py-2 rounded-xl font-medium border border-[var(--border-color)] transition-all">${r}</button>
                 `).join('')}
               </div>
             </div>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-lg">
+          <div class="card p-5">
             <div class="flex items-center gap-2 mb-4">
-              <span class="text-killurge-500 text-xl">✨</span>
-              <h3 class="font-extrabold text-slate-900 text-sm">Your Patterns</h3>
+              <span class="text-[#38bdf8] text-xl">✨</span>
+              <h3 class="font-extrabold text-[var(--text-primary)] text-sm">Your Patterns</h3>
             </div>
             <div class="space-y-3">
-              <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200 shadow-sm">
+              <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-amber-50/50 to-orange-50/50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl border border-amber-200 dark:border-amber-800 shadow-sm">
                 <span class="text-amber-500 mt-0.5 flex-shrink-0 text-xl">⚠️</span>
                 <div>
-                  <p class="text-sm font-extrabold text-amber-800">High-risk time detected</p>
-                  <p class="text-xs text-amber-700 mt-0.5 leading-relaxed">You tend to struggle most between 8-10 PM. Consider scheduling an activity during this window.</p>
+                  <p class="text-sm font-extrabold text-amber-800 dark:text-amber-400">High-risk time detected</p>
+                  <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5 leading-relaxed">You tend to struggle most between 8-10 PM. Consider scheduling an activity during this window.</p>
                 </div>
               </div>
-              <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200 shadow-sm">
+              <div class="flex items-start gap-4 p-4 bg-gradient-to-r from-emerald-50/50 to-teal-50/50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-2xl border border-emerald-200 dark:border-emerald-800 shadow-sm">
                 <span class="text-emerald-500 mt-0.5 flex-shrink-0 text-xl">✓</span>
                 <div>
-                  <p class="text-sm font-extrabold text-emerald-800">Strongest coping mechanism</p>
-                  <p class="text-xs text-emerald-700 mt-0.5 leading-relaxed">Cold showers and walks are your most effective trigger avoidance tools (85% success rate).</p>
+                  <p class="text-sm font-extrabold text-emerald-800 dark:text-emerald-400">Strongest coping mechanism</p>
+                  <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5 leading-relaxed">Cold showers and walks are your most effective trigger avoidance tools (85% success rate).</p>
                 </div>
               </div>
             </div>
@@ -794,9 +808,9 @@
 
       container.innerHTML += `
         <div class="flex gap-3 justify-end message-bubble">
-          <div class="bg-gradient-to-r from-killurge-500 to-killurge-600 text-white rounded-2xl rounded-tr-sm px-5 py-3.5 shadow-lg shadow-killurge-200/50 max-w-[80%]">
+          <div class="bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white rounded-2xl rounded-tr-sm px-5 py-3.5 shadow-lg shadow-[var(--glow-color)] max-w-[80%]">
             <p class="text-sm leading-relaxed">${text}</p>
-            <span class="text-xs text-killurge-100 mt-1.5 block">${time}</span>
+            <span class="text-xs text-[#e0f2fe] mt-1.5 block">${time}</span>
           </div>
         </div>
       `;
@@ -805,12 +819,12 @@
 
       container.innerHTML += `
         <div id="typing-indicator" class="flex gap-3">
-          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center flex-shrink-0 text-white shadow-md">🤖</div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-3.5 shadow-sm">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center flex-shrink-0 text-white shadow-md">🤖</div>
+          <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl rounded-tl-sm px-5 py-3.5 shadow-sm">
             <div class="flex gap-1.5">
-              <div class="w-2.5 h-2.5 bg-slate-400 rounded-full typing-dot"></div>
-              <div class="w-2.5 h-2.5 bg-slate-400 rounded-full typing-dot"></div>
-              <div class="w-2.5 h-2.5 bg-slate-400 rounded-full typing-dot"></div>
+              <div class="w-2.5 h-2.5 bg-[var(--text-muted)] rounded-full typing-dot"></div>
+              <div class="w-2.5 h-2.5 bg-[var(--text-muted)] rounded-full typing-dot"></div>
+              <div class="w-2.5 h-2.5 bg-[var(--text-muted)] rounded-full typing-dot"></div>
             </div>
           </div>
         </div>
@@ -823,10 +837,10 @@
 
         container.innerHTML += `
           <div class="flex gap-3 message-bubble">
-            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center flex-shrink-0 text-white shadow-md">🤖</div>
-            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-3.5 shadow-sm max-w-[80%]">
-              <p class="text-sm text-slate-700 leading-relaxed">${response}</p>
-              <span class="text-xs text-slate-400 mt-1.5 block">${time}</span>
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center flex-shrink-0 text-white shadow-md">🤖</div>
+            <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl rounded-tl-sm px-5 py-3.5 shadow-sm max-w-[80%]">
+              <p class="text-sm text-[var(--text-primary)] leading-relaxed">${response}</p>
+              <span class="text-xs text-[var(--text-muted)] mt-1.5 block">${time}</span>
             </div>
           </div>
         `;
@@ -876,33 +890,33 @@
 
       if (posts.length === 0) {
         posts = [
-          { id: '1', author: 'RecoveryWarrior', avatar: 'R', avatarColor: 'from-emerald-400 to-emerald-600', streak: '30 days clean', time: '2h ago', tag: 'Victory', tagColor: 'from-emerald-50 to-teal-50 text-emerald-600', content: 'Just hit 30 days! Last month was the hardest of my life, but I finally feel like I am in control. The daily check-ins and this community have been my lifeline. Thank you all.', likes: 48, comments: 12, shares: 3 },
-          { id: '2', author: 'SeekingHope', avatar: 'S', avatarColor: 'from-amber-400 to-orange-500', streak: 'Day 3', time: '5h ago', tag: 'Struggle', tagColor: 'from-amber-50 to-orange-50 text-amber-600', content: 'Had a rough night. Could not sleep and the urges were overwhelming. I did not relapse but I came close. Does anyone have tips for insomnia during early recovery?', likes: 24, comments: 8, shares: 1 },
-          { id: '3', author: 'MentorMike', avatar: 'M', avatarColor: 'from-killurge-400 to-purple-500', streak: 'Verified Mentor', time: '1d ago', tag: 'Advice', tagColor: 'from-killurge-50 to-blue-50 text-killurge-600', content: 'A reminder for everyone: relapse is not failure, it is data. Every setback teaches you something about your triggers. The key is to analyze what happened and adjust your plan. You have got this.', likes: 156, comments: 34, shares: 19 }
+          { id: '1', author: 'RecoveryWarrior', avatar: 'R', avatarColor: 'from-emerald-400 to-emerald-600', streak: '30 days clean', time: '2h ago', tag: 'Victory', tagColor: 'from-emerald-50/50 to-teal-50/50 dark:from-emerald-900/20 dark:to-teal-900/20 text-emerald-600 dark:text-emerald-400', content: 'Just hit 30 days! Last month was the hardest of my life, but I finally feel like I am in control. The daily check-ins and this community have been my lifeline. Thank you all.', likes: 48, comments: 12, shares: 3 },
+          { id: '2', author: 'SeekingHope', avatar: 'S', avatarColor: 'from-amber-400 to-orange-500', streak: 'Day 3', time: '5h ago', tag: 'Struggle', tagColor: 'from-amber-50/50 to-orange-50/50 dark:from-amber-900/20 dark:to-orange-900/20 text-amber-600 dark:text-amber-400', content: 'Had a rough night. Could not sleep and the urges were overwhelming. I did not relapse but I came close. Does anyone have tips for insomnia during early recovery?', likes: 24, comments: 8, shares: 1 },
+          { id: '3', author: 'MentorMike', avatar: 'M', avatarColor: 'from-[#0ea5e9] to-purple-500', streak: 'Verified Mentor', time: '1d ago', tag: 'Advice', tagColor: 'from-[#0ea5e9]/10 to-[#38bdf8]/10 dark:from-[#0ea5e9]/20 dark:to-[#38bdf8]/20 text-[#0ea5e9]', content: 'A reminder for everyone: relapse is not failure, it is data. Every setback teaches you something about your triggers. The key is to analyze what happened and adjust your plan. You have got this.', likes: 156, comments: 34, shares: 19 }
         ];
       }
 
       container.innerHTML = `
         <div class="space-y-4 pb-6">
           <div class="mb-4">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Community</h2>
-            <p class="text-sm text-slate-500">Anonymous support, real connection</p>
+            <h2 class="text-2xl font-extrabold text-[var(--text-primary)] mb-1">Community</h2>
+            <p class="text-sm text-[var(--text-secondary)]">Anonymous support, real connection</p>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-lg">
+          <div class="card p-5">
             <div class="flex gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center flex-shrink-0 shadow-md">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center flex-shrink-0 shadow-md">
                 <span class="text-white font-extrabold text-sm">${userData?.displayName?.[0] || 'Y'}</span>
               </div>
               <div class="flex-1">
                 <textarea id="post-input" placeholder="Share your progress or ask for support..." 
-                  class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm resize-none focus:ring-2 focus:ring-killurge-300 focus:border-killurge-300 focus:outline-none h-20 transition-all"></textarea>
+                  class="w-full rounded-2xl px-4 py-3 text-sm resize-none focus:ring-2 focus:ring-[#38bdf8] focus:border-[#38bdf8] outline-none transition-all h-20"></textarea>
                 <div class="flex justify-between items-center mt-2">
-                  <div class="flex gap-2 text-slate-400">
-                    <button class="hover:text-killurge-500 transition-colors text-lg">🖼️</button>
-                    <button class="hover:text-killurge-500 transition-colors text-lg">#️⃣</button>
+                  <div class="flex gap-2 text-[var(--text-muted)]">
+                    <button class="hover:text-[#38bdf8] transition-colors text-lg">🖼️</button>
+                    <button class="hover:text-[#38bdf8] transition-colors text-lg">#️⃣</button>
                   </div>
-                  <button onclick="requireAuth('post in the community', createPost)" class="bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white text-xs font-extrabold px-5 py-2.5 rounded-2xl transition-all shadow-md shadow-killurge-200/50">Post</button>
+                  <button onclick="requireAuth('post in the community', createPost)" class="btn-primary text-xs px-5 py-2.5">Post</button>
                 </div>
               </div>
             </div>
@@ -910,24 +924,24 @@
 
           <div class="space-y-4">
             ${posts.map((post, i) => `
-              <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-lg slide-up" style="animation-delay: ${i * 100}ms">
+              <div class="card p-5 slide-up" style="animation-delay: ${i * 100}ms">
                 <div class="flex items-center justify-between mb-3">
                   <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${post.avatarColor} flex items-center justify-center shadow-md">
                       <span class="text-white font-extrabold text-sm">${post.avatar}</span>
                     </div>
                     <div>
-                      <p class="font-extrabold text-slate-900 text-sm">${post.author}</p>
-                      <p class="text-xs text-slate-500">${post.streak} • ${post.time}</p>
+                      <p class="font-extrabold text-[var(--text-primary)] text-sm">${post.author}</p>
+                      <p class="text-xs text-[var(--text-muted)]">${post.streak} • ${post.time}</p>
                     </div>
                   </div>
-                  <span class="text-xs ${post.tagColor} px-3 py-1.5 rounded-xl font-extrabold border ${post.tagColor.includes('emerald') ? 'border-emerald-200' : post.tagColor.includes('amber') ? 'border-amber-200' : 'border-killurge-200'} bg-gradient-to-r ${post.tagColor}">${post.tag}</span>
+                  <span class="text-xs ${post.tagColor} px-3 py-1.5 rounded-xl font-extrabold border ${post.tagColor.includes('emerald') ? 'border-emerald-200 dark:border-emerald-800' : post.tagColor.includes('amber') ? 'border-amber-200 dark:border-amber-800' : 'border-[#0ea5e9]/20'} bg-gradient-to-r ${post.tagColor}">${post.tag}</span>
                 </div>
-                <p class="text-sm text-slate-700 leading-relaxed mb-4">${post.content}</p>
-                <div class="flex items-center gap-5 text-slate-400">
+                <p class="text-sm text-[var(--text-primary)] leading-relaxed mb-4">${post.content}</p>
+                <div class="flex items-center gap-5 text-[var(--text-muted)]">
                   <button onclick="requireAuth('like posts', () => {})" class="flex items-center gap-1.5 hover:text-rose-500 transition-colors">❤️ <span class="text-xs font-extrabold">${post.likes}</span></button>
-                  <button class="flex items-center gap-1.5 hover:text-killurge-500 transition-colors">💬 <span class="text-xs font-extrabold">${post.comments}</span></button>
-                  <button class="flex items-center gap-1.5 hover:text-killurge-500 transition-colors">↗️ <span class="text-xs font-extrabold">${post.shares}</span></button>
+                  <button class="flex items-center gap-1.5 hover:text-[#38bdf8] transition-colors">💬 <span class="text-xs font-extrabold">${post.comments}</span></button>
+                  <button class="flex items-center gap-1.5 hover:text-[#38bdf8] transition-colors">↗️ <span class="text-xs font-extrabold">${post.shares}</span></button>
                 </div>
               </div>
             `).join('')}
@@ -946,10 +960,10 @@
         author: userData.displayName || 'Anonymous',
         authorId: currentUser.uid,
         avatar: (userData.displayName || 'A')[0],
-        avatarColor: 'from-killurge-400 to-killurge-600',
+        avatarColor: 'from-[#0ea5e9] to-[#38bdf8]',
         content: text,
         tag: 'General',
-        tagColor: 'from-slate-50 to-slate-100 text-slate-600',
+        tagColor: 'from-slate-50/50 to-slate-100/50 dark:from-slate-800/30 dark:to-slate-700/30 text-slate-600 dark:text-slate-300',
         likes: 0, comments: 0, shares: 0,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
@@ -961,7 +975,7 @@
     // ===== MENTORS =====
     function renderMentors(container) {
       const mentors = [
-        { id: '1', name: 'Dr. Sarah Chen', initial: 'D', color: 'from-killurge-400 to-killurge-600', title: 'Clinical Psychologist', experience: '8 years experience', rating: 4.9, reviews: 127, specialties: ['Pornography', 'Behavioral Therapy', 'CBT'], price: 75 },
+        { id: '1', name: 'Dr. Sarah Chen', initial: 'D', color: 'from-[#0ea5e9] to-[#38bdf8]', title: 'Clinical Psychologist', experience: '8 years experience', rating: 4.9, reviews: 127, specialties: ['Pornography', 'Behavioral Therapy', 'CBT'], price: 75 },
         { id: '2', name: 'James Rodriguez', initial: 'J', color: 'from-emerald-400 to-emerald-600', title: 'Recovery Coach', experience: '5 years sober', rating: 4.8, reviews: 89, specialties: ['Alcohol', 'Peer Support', '12-Step'], price: 50 },
         { id: '3', name: 'Aisha Patel', initial: 'A', color: 'from-purple-400 to-purple-600', title: 'Licensed Therapist', experience: 'Digital Wellness Specialist', rating: 4.7, reviews: 64, specialties: ['Social Media', 'Digital Detox', 'Mindfulness'], price: 65 },
         { id: '4', name: 'Marcus Thompson', initial: 'M', color: 'from-amber-400 to-orange-500', title: 'Addiction Counselor', experience: '12 years experience', rating: 4.9, reviews: 203, specialties: ['Smoking', 'Nicotine', 'Group Therapy'], price: 60 },
@@ -970,46 +984,46 @@
       container.innerHTML = `
         <div class="space-y-4 pb-6">
           <div class="mb-4">
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Mentors</h2>
-            <p class="text-sm text-slate-500">Book sessions with verified professionals</p>
+            <h2 class="text-2xl font-extrabold text-[var(--text-primary)] mb-1">Mentors</h2>
+            <p class="text-sm text-[var(--text-secondary)]">Book sessions with verified professionals</p>
           </div>
 
           <div class="relative">
-            <span class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <span class="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] text-sm">🔍</span>
             <input type="text" placeholder="Search by specialty or name..." 
-              class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-5 py-3.5 text-sm focus:ring-2 focus:ring-killurge-300 focus:border-killurge-300 focus:outline-none transition-all" />
+              class="w-full rounded-2xl pl-12 pr-5 py-3.5 text-sm focus:ring-2 focus:ring-[#38bdf8] focus:border-[#38bdf8] outline-none transition-all" />
           </div>
 
           <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
             ${['All', 'Pornography', 'Alcohol', 'Smoking', 'Digital'].map(cat => `
-              <button class="whitespace-nowrap px-5 py-2 bg-gradient-to-r from-slate-50 to-slate-100 text-slate-600 text-xs font-extrabold rounded-2xl border border-slate-200 hover:from-killurge-50 hover:to-blue-50 hover:border-killurge-200 transition-all">${cat}</button>
+              <button class="whitespace-nowrap px-5 py-2 bg-[var(--bg-primary)] text-[var(--text-secondary)] text-xs font-extrabold rounded-2xl border border-[var(--border-color)] hover:border-[#38bdf8] hover:bg-[#38bdf8]/10 transition-all">${cat}</button>
             `).join('')}
           </div>
 
           <div class="space-y-4">
             ${mentors.map(mentor => `
-              <div class="mentor-card bg-white border border-slate-200 rounded-3xl p-5 shadow-lg">
+              <div class="mentor-card card p-5">
                 <div class="flex items-start gap-4">
                   <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${mentor.color} flex items-center justify-center flex-shrink-0 shadow-xl">
                     <span class="text-white font-extrabold text-2xl">${mentor.initial}</span>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 mb-1">
-                      <h3 class="font-extrabold text-slate-900">${mentor.name}</h3>
-                      <span class="text-xs bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-600 px-2.5 py-1 rounded-xl font-extrabold border border-emerald-200 flex items-center gap-1">✓ Verified</span>
+                      <h3 class="font-extrabold text-[var(--text-primary)]">${mentor.name}</h3>
+                      <span class="text-xs bg-gradient-to-r from-emerald-50/50 to-teal-50/50 dark:from-emerald-900/20 dark:to-teal-900/20 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-xl font-extrabold border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">✓ Verified</span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-2">${mentor.title} • ${mentor.experience}</p>
+                    <p class="text-xs text-[var(--text-muted)] mb-2">${mentor.title} • ${mentor.experience}</p>
                     <div class="flex items-center gap-1 mb-2">
                       <span class="text-amber-400 text-sm">⭐</span>
-                      <span class="text-sm font-extrabold text-slate-900">${mentor.rating}</span>
-                      <span class="text-xs text-slate-500">(${mentor.reviews} reviews)</span>
+                      <span class="text-sm font-extrabold text-[var(--text-primary)]">${mentor.rating}</span>
+                      <span class="text-xs text-[var(--text-muted)]">(${mentor.reviews} reviews)</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5 mb-3">
-                      ${mentor.specialties.map(s => `<span class="text-xs bg-gradient-to-r from-slate-50 to-slate-100 text-slate-600 px-3 py-1.5 rounded-xl font-semibold border border-slate-200">${s}</span>`).join('')}
+                      ${mentor.specialties.map(s => `<span class="text-xs bg-[var(--bg-primary)] text-[var(--text-secondary)] px-3 py-1.5 rounded-xl font-semibold border border-[var(--border-color)]">${s}</span>`).join('')}
                     </div>
                     <div class="flex items-center justify-between">
-                      <div><span class="text-xl font-extrabold text-slate-900">$${mentor.price}</span><span class="text-xs text-slate-500">/session</span></div>
-                      <button onclick="requireAuth('book a mentor', () => showBookingModal('${mentor.name}', ${mentor.price}))" class="bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white text-sm font-extrabold px-6 py-2.5 rounded-2xl transition-all shadow-md shadow-killurge-200/50">Book Now</button>
+                      <div><span class="text-xl font-extrabold text-[var(--text-primary)]">$${mentor.price}</span><span class="text-xs text-[var(--text-muted)]">/session</span></div>
+                      <button onclick="requireAuth('book a mentor', () => showBookingModal('${mentor.name}', ${mentor.price}))" class="btn-primary text-sm px-6 py-2.5">Book Now</button>
                     </div>
                   </div>
                 </div>
@@ -1026,16 +1040,16 @@
       modal.className = 'fixed inset-0 z-50 flex items-end justify-center modal-overlay';
       modal.innerHTML = `
         <div class="absolute inset-0 bg-black/50 backdrop-blur-lg" onclick="closeBookingModal()"></div>
-        <div class="relative bg-white rounded-t-[32px] p-8 w-full max-w-md mx-auto modal-content shadow-2xl">
-          <div class="w-14 h-1.5 bg-slate-200 rounded-full mx-auto mb-6"></div>
-          <h3 class="text-2xl font-extrabold text-slate-900 mb-1">Book Session</h3>
-          <p class="text-sm text-slate-500 mb-6">with ${name}</p>
+        <div class="relative bg-[var(--bg-secondary)] rounded-t-[32px] p-8 w-full max-w-md mx-auto modal-content shadow-2xl border-t border-[var(--border-color)]">
+          <div class="w-14 h-1.5 bg-[var(--text-muted)] rounded-full mx-auto mb-6"></div>
+          <h3 class="text-2xl font-extrabold text-[var(--text-primary)] mb-1">Book Session</h3>
+          <p class="text-sm text-[var(--text-secondary)] mb-6">with ${name}</p>
 
           <div class="mb-5">
-            <label class="text-xs font-extrabold text-slate-700 mb-3 block">Select Date</label>
+            <label class="text-xs font-extrabold text-[var(--text-secondary)] mb-3 block">Select Date</label>
             <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-2">
               ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i) => `
-                <button class="flex-shrink-0 w-16 h-20 ${i === 0 ? 'bg-gradient-to-r from-killurge-500 to-killurge-600 text-white shadow-lg shadow-killurge-200/50' : 'bg-slate-50 text-slate-600 border border-slate-200'} rounded-2xl flex flex-col items-center justify-center transition-all">
+                <button class="flex-shrink-0 w-16 h-20 ${i === 0 ? 'bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white shadow-lg shadow-[var(--glow-color)]' : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-color)]'} rounded-2xl flex flex-col items-center justify-center transition-all">
                   <span class="text-xs opacity-80 font-medium">${d}</span>
                   <span class="text-xl font-extrabold">${23 + i}</span>
                 </button>
@@ -1044,16 +1058,16 @@
           </div>
 
           <div class="mb-6">
-            <label class="text-xs font-extrabold text-slate-700 mb-3 block">Select Time</label>
+            <label class="text-xs font-extrabold text-[var(--text-secondary)] mb-3 block">Select Time</label>
             <div class="grid grid-cols-3 gap-2">
               ${['9:00 AM', '10:00 AM', '11:00 AM', '2:00 PM', '3:00 PM', '4:00 PM'].map((t, i) => `
-                <button class="py-3 px-3 ${i === 1 ? 'bg-gradient-to-r from-killurge-500 to-killurge-600 text-white shadow-md shadow-killurge-200/50' : 'bg-slate-50 text-slate-600 border border-slate-200'} rounded-2xl text-xs font-extrabold transition-all">${t}</button>
+                <button class="py-3 px-3 ${i === 1 ? 'bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white shadow-md shadow-[var(--glow-color)]' : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-color)]'} rounded-2xl text-xs font-extrabold transition-all">${t}</button>
               `).join('')}
             </div>
           </div>
 
-          <button onclick="confirmBooking('${name}')" class="w-full bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white font-extrabold py-4 rounded-2xl transition-all shadow-xl shadow-killurge-200/50">Confirm Booking — $${price}</button>
-          <button onclick="closeBookingModal()" class="w-full text-slate-500 font-medium py-3 mt-3 text-sm hover:text-slate-700 transition-colors">Cancel</button>
+          <button onclick="confirmBooking('${name}')" class="w-full btn-primary py-4">Confirm Booking — $${price}</button>
+          <button onclick="closeBookingModal()" class="w-full text-[var(--text-secondary)] font-medium py-3 mt-3 text-sm hover:text-[var(--text-primary)] transition-colors">Cancel</button>
         </div>
       `;
       document.body.appendChild(modal);
@@ -1073,84 +1087,86 @@
       container.innerHTML = `
         <div class="space-y-6 pb-6">
           <div class="text-center relative">
-            <div class="floating-shape w-64 h-64 bg-killurge-100 top-0 -right-32"></div>
-            <div class="floating-shape w-48 h-48 bg-blue-100 bottom-0 -left-32"></div>
+            <div class="floating-shape w-64 h-64 bg-[#0ea5e9] top-0 -right-32"></div>
+            <div class="floating-shape w-48 h-48 bg-[#38bdf8] bottom-0 -left-32"></div>
             <div class="relative z-10">
-              <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-killurge-400 via-killurge-500 to-killurge-600 mx-auto flex items-center justify-center mb-4 shadow-2xl shadow-killurge-200/50">
+              <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] mx-auto flex items-center justify-center mb-4 shadow-2xl shadow-[var(--glow-color)]">
                 ${userData?.photoURL ? `<img src="${userData.photoURL}" class="w-full h-full rounded-3xl object-cover" />` : `<span class="text-white font-extrabold text-4xl">${userData?.displayName?.[0] || 'Y'}</span>`}
               </div>
-              <h2 class="text-2xl font-extrabold text-slate-900">${userData?.displayName || 'Guest'}</h2>
-              <p class="text-sm text-slate-500">${isGuest ? 'Browsing as guest' : 'Member since ' + new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
+              <h2 class="text-2xl font-extrabold text-[var(--text-primary)]">${userData?.displayName || 'Guest'}</h2>
+              <p class="text-sm text-[var(--text-secondary)]">${isGuest ? 'Browsing as guest' : 'Member since ' + new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</p>
               <div class="flex items-center justify-center gap-2 mt-3">
-                <span class="text-xs bg-gradient-to-r from-killurge-50 to-blue-50 text-killurge-600 px-4 py-1.5 rounded-2xl font-extrabold border border-killurge-200">Level ${userData?.level || 1}</span>
-                <span class="text-xs bg-gradient-to-r from-amber-50 to-orange-50 text-amber-600 px-4 py-1.5 rounded-2xl font-extrabold border border-amber-200">${userData?.streak || 0} Day Streak</span>
+                <span class="badge text-[#38bdf8] border-[#38bdf8]/30">Level ${userData?.level || 1}</span>
+                <span class="badge text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800">${userData?.streak || 0} Day Streak</span>
               </div>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <div class="stat-card bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-lg">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-killurge-400 to-killurge-600 text-white mx-auto mb-3 flex items-center justify-center shadow-md">🏆</div>
-              <p class="text-3xl font-extrabold text-slate-900">${userData?.xp || 0}</p>
-              <p class="text-xs text-slate-500 mt-1 font-medium">Total XP</p>
+            <div class="card p-5 text-center">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] text-white mx-auto mb-3 flex items-center justify-center shadow-md">🏆</div>
+              <p class="text-3xl font-extrabold text-[var(--text-primary)]">${userData?.xp || 0}</p>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 font-medium">Total XP</p>
             </div>
-            <div class="stat-card bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-lg">
+            <div class="card p-5 text-center">
               <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white mx-auto mb-3 flex items-center justify-center shadow-md">🎯</div>
-              <p class="text-3xl font-extrabold text-slate-900">${userData?.completedTasks || 0}</p>
-              <p class="text-xs text-slate-500 mt-1 font-medium">Tasks Done</p>
+              <p class="text-3xl font-extrabold text-[var(--text-primary)]">${userData?.completedTasks || 0}</p>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 font-medium">Tasks Done</p>
             </div>
-            <div class="stat-card bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-lg">
-              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-killurge-400 to-killurge-600 text-white mx-auto mb-3 flex items-center justify-center shadow-md">💬</div>
-              <p class="text-3xl font-extrabold text-slate-900">${isGuest ? '—' : '8'}</p>
-              <p class="text-xs text-slate-500 mt-1 font-medium">Posts</p>
+            <div class="card p-5 text-center">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] text-white mx-auto mb-3 flex items-center justify-center shadow-md">💬</div>
+              <p class="text-3xl font-extrabold text-[var(--text-primary)]">${isGuest ? '—' : '8'}</p>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 font-medium">Posts</p>
             </div>
-            <div class="stat-card bg-white border border-slate-200 rounded-2xl p-5 text-center shadow-lg">
+            <div class="card p-5 text-center">
               <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-white mx-auto mb-3 flex items-center justify-center shadow-md">📅</div>
-              <p class="text-3xl font-extrabold text-slate-900">${isGuest ? '—' : '3'}</p>
-              <p class="text-xs text-slate-500 mt-1 font-medium">Sessions</p>
+              <p class="text-3xl font-extrabold text-[var(--text-primary)]">${isGuest ? '—' : '3'}</p>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 font-medium">Sessions</p>
             </div>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-3xl shadow-lg overflow-hidden">
-            <div class="p-5 border-b border-slate-100 flex items-center justify-between hover:bg-slate-50 transition-colors">
+          <div class="card overflow-hidden">
+            <div class="p-5 border-b border-[var(--border-color)] flex items-center justify-between hover:bg-[var(--bg-primary)] transition-colors">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-killurge-400 to-killurge-600 flex items-center justify-center text-white shadow-md">🔔</div>
-                <span class="text-sm font-extrabold text-slate-800">Notifications</span>
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0ea5e9] to-[#38bdf8] flex items-center justify-center text-white shadow-md">🔔</div>
+                <span class="text-sm font-extrabold text-[var(--text-primary)]">Notifications</span>
               </div>
-              <div class="w-12 h-7 bg-gradient-to-r from-killurge-500 to-killurge-600 rounded-full relative shadow-inner"><div class="w-5 h-5 bg-white rounded-full absolute top-1 right-1 shadow-sm"></div></div>
+              <div class="w-12 h-7 bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] rounded-full relative shadow-inner"><div class="w-5 h-5 bg-white rounded-full absolute top-1 right-1 shadow-sm"></div></div>
             </div>
-            <div class="p-5 border-b border-slate-100 flex items-center justify-between hover:bg-slate-50 transition-colors">
+            <div class="p-5 border-b border-[var(--border-color)] flex items-center justify-between hover:bg-[var(--bg-primary)] transition-colors">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-400 to-slate-600 flex items-center justify-center text-white shadow-md">🌙</div>
-                <span class="text-sm font-extrabold text-slate-800">Dark Mode</span>
+                <span class="text-sm font-extrabold text-[var(--text-primary)]">Dark Mode</span>
               </div>
-              <div class="w-12 h-7 bg-slate-300 rounded-full relative shadow-inner"><div class="w-5 h-5 bg-white rounded-full absolute top-1 left-1 shadow-sm"></div></div>
+              <div onclick="toggleTheme()" class="w-12 h-7 ${currentTheme === 'dark' ? 'bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8]' : 'bg-[var(--text-muted)]'} rounded-full relative shadow-inner cursor-pointer transition-colors">
+                <div class="w-5 h-5 bg-white rounded-full absolute top-1 ${currentTheme === 'dark' ? 'right-1' : 'left-1'} shadow-sm transition-all"></div>
+              </div>
             </div>
-            <div class="p-5 border-b border-slate-100 flex items-center justify-between hover:bg-slate-50 transition-colors">
+            <div class="p-5 border-b border-[var(--border-color)] flex items-center justify-between hover:bg-[var(--bg-primary)] transition-colors">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white shadow-md">🛡️</div>
-                <span class="text-sm font-extrabold text-slate-800">Privacy Mode</span>
+                <span class="text-sm font-extrabold text-[var(--text-primary)]">Privacy Mode</span>
               </div>
-              <div class="w-12 h-7 bg-gradient-to-r from-killurge-500 to-killurge-600 rounded-full relative shadow-inner"><div class="w-5 h-5 bg-white rounded-full absolute top-1 right-1 shadow-sm"></div></div>
+              <div class="w-12 h-7 bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] rounded-full relative shadow-inner"><div class="w-5 h-5 bg-white rounded-full absolute top-1 right-1 shadow-sm"></div></div>
             </div>
-            <div class="p-5 flex items-center justify-between hover:bg-slate-50 transition-colors">
+            <div class="p-5 flex items-center justify-between hover:bg-[var(--bg-primary)] transition-colors">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white shadow-md">👑</div>
                 <div>
-                  <span class="text-sm font-extrabold text-slate-800">Premium Plan</span>
-                  <p class="text-xs text-slate-500">Free Tier</p>
+                  <span class="text-sm font-extrabold text-[var(--text-primary)]">Premium Plan</span>
+                  <p class="text-xs text-[var(--text-muted)]">Free Tier</p>
                 </div>
               </div>
-              <button class="text-xs bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white px-4 py-2 rounded-2xl font-extrabold shadow-md shadow-killurge-200/50 transition-all">Upgrade</button>
+              <button class="btn-primary text-xs px-4 py-2">Upgrade</button>
             </div>
           </div>
 
           ${isGuest ? `
-            <button onclick="showAuthModal('access your full profile', () => {})" class="w-full bg-gradient-to-r from-killurge-500 to-killurge-600 hover:from-killurge-600 hover:to-killurge-700 text-white font-extrabold py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-xl shadow-killurge-200/50">
+            <button onclick="showAuthModal('access your full profile', () => {})" class="w-full btn-primary py-4 flex items-center justify-center gap-2">
               <span>🔑</span> Sign In to Unlock Full Profile
             </button>
           ` : `
-            <button onclick="signOutUser()" class="w-full bg-gradient-to-r from-rose-50 to-rose-100 border border-rose-200 text-rose-600 font-extrabold py-3.5 rounded-2xl text-sm hover:from-rose-100 hover:to-rose-200 transition-all flex items-center justify-center gap-2 shadow-sm">
+            <button onclick="signOutUser()" class="w-full bg-gradient-to-r from-rose-50/50 to-rose-100/50 dark:from-rose-900/20 dark:to-rose-800/20 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 font-extrabold py-3.5 rounded-2xl text-sm hover:from-rose-100 hover:to-rose-200 dark:hover:from-rose-800/30 dark:hover:to-rose-700/30 transition-all flex items-center justify-center gap-2 shadow-sm">
               <span>🚪</span> Sign Out
             </button>
           `}
@@ -1161,8 +1177,8 @@
     // ===== TOAST =====
     function showToast(msg) {
       const toast = document.createElement('div');
-      toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-2xl z-50 flex items-center gap-3 backdrop-blur-lg';
-      toast.innerHTML = `<span class="text-emerald-400 text-xl">✓</span><span class="text-sm font-extrabold">${msg}</span>`;
+      toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 bg-[var(--bg-secondary)] text-[var(--text-primary)] px-6 py-3.5 rounded-2xl shadow-2xl z-50 flex items-center gap-3 backdrop-blur-lg border border-[var(--border-color)]';
+      toast.innerHTML = `<span class="text-emerald-500 text-xl">✓</span><span class="text-sm font-extrabold">${msg}</span>`;
       document.body.appendChild(toast);
       setTimeout(() => toast.remove(), 3000);
     }
