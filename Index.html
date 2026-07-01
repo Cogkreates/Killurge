@@ -63,7 +63,6 @@
     .level-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
     .level-card:active { transform: scale(0.96); }
 
-    /* 2D Motion Gradients */
     .motion-gradient-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); background-size: 200% 200%; animation: gradientShift 4s ease infinite; }
     .motion-gradient-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #ffd89b 100%); background-size: 200% 200%; animation: gradientShift 5s ease infinite; }
     .motion-gradient-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #43e97b 100%); background-size: 200% 200%; animation: gradientShift 3s ease infinite; }
@@ -129,6 +128,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
+    // ===== FIREBASE CONFIG =====
     const firebaseConfig = {
       apiKey: "AIzaSyAFruLOXviLzTYA78WpEWavjxP-LHfe4jI",
       authDomain: "killurge-bc2da.firebaseapp.com",
@@ -186,6 +186,12 @@
       darkMode = !darkMode;
       applyDarkMode();
       renderApp();
+    }
+
+    // ===== IN-APP BROWSER DETECTION =====
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera;
+      return /FBAN|FBAV|Instagram|Line|Twitter|WhatsApp|WeChat|Snapchat|TikTok/i.test(ua);
     }
 
     // ===== AUTH =====
@@ -269,6 +275,11 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.33v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.11z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
             Continue with Google
           </button>
+          ${isInAppBrowser() ? `
+          <div class="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+            <p class="text-xs text-amber-800 dark:text-amber-300 text-center">You are in an in-app browser. If sign-in fails, open this page in Chrome/Safari.</p>
+          </div>
+          ` : ''}
           <button onclick="closeAuthModal()" class="w-full text-slate-500 dark:text-slate-400 font-medium py-3 mt-2 text-sm">Continue browsing as guest</button>
         </div>
       `;
@@ -280,25 +291,43 @@
     }
 
     async function signInWithGoogle() {
+      // Check if in in-app browser first
+      if (isInAppBrowser()) {
+        showToast('Please open this page in Chrome or Safari to sign in');
+        return;
+      }
+
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.addScope('profile');
       provider.addScope('email');
+      provider.setCustomParameters({ prompt: 'select_account' });
 
       try {
+        console.log('Attempting popup sign-in...');
         const result = await auth.signInWithPopup(provider);
         console.log('Popup sign-in successful:', result.user?.displayName);
         closeAuthModal();
+        showToast('Welcome, ' + (result.user?.displayName || 'User') + '!');
       } catch (popupError) {
         console.warn('Popup failed:', popupError.code, popupError.message);
-        if (popupError.code === 'auth/popup-blocked' || popupError.code === 'auth/cancelled-popup-request') {
+
+        if (popupError.code === 'auth/popup-blocked') {
+          showToast('Popup blocked. Trying redirect...');
           try {
             await auth.signInWithRedirect(provider);
           } catch (redirectError) {
             console.error('Redirect also failed:', redirectError);
-            alert('Sign-in failed. Please allow popups for this site, or try a different browser.');
+            showToast('Sign-in failed: ' + redirectError.message);
           }
+        } else if (popupError.code === 'auth/unauthorized-domain') {
+          showToast('Domain not authorized. Add ' + window.location.host + ' to Firebase Console');
+          console.error('UNAUTHORIZED DOMAIN. Add this to Firebase Console > Auth > Settings > Authorized domains:', window.location.host);
+        } else if (popupError.code === 'auth/cancelled-popup-request') {
+          showToast('Sign-in cancelled');
+        } else if (popupError.code === 'auth/popup-closed-by-user') {
+          showToast('Sign-in window closed');
         } else {
-          alert('Sign-in error: ' + popupError.message);
+          showToast('Sign-in error: ' + popupError.message);
         }
       }
     }
