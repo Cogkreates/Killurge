@@ -144,7 +144,7 @@
     const db = firebase.firestore();
 
     const GEMINI_KEY = 'AQ.Ab8RN6KGLJ18P1rUn4JDVC5xIbLmATq4iJcAm1ydGxYbgiZL_w';
-    let currentUser = null, userData = null, currentView = 'home';
+    let currentUser = null, userData = null, currentView = 'home', currentLevelId = null;
     let checkInData = null, dailyInsight = "";
     let isGuest = true;
     let darkMode = false;
@@ -164,6 +164,65 @@
       triggersAvoided: 7, lastCheckIn: new Date().toISOString(), checkInStreak: 3,
     };
     const guestCheckIn = { mood: 'good' };
+
+    // ===== LEVEL PROGRAM DATA =====
+    // Exercises grounded in evidence-based recovery practice: CBT trigger-thought-behavior
+    // worksheets, SMART Recovery tools (DENTS, DISARM, ABC), HALT, and mindfulness/relapse-prevention techniques.
+    const levelPrograms = [
+      {
+        id: 1, range: '1-3', title: 'Recovery Foundation', icon: 'motion-gradient-emerald',
+        desc: 'Trigger awareness, self-discipline, and habit tracking setup',
+        exercises: [
+          { id: 'l1e1', title: 'Identify your top 3 triggers', type: 'Exercise', detail: 'Write down the people, places, emotions, or situations that most often set off your urges.' },
+          { id: 'l1e2', title: 'Start a daily urge log', type: 'Habit', detail: 'Each time you feel an urge, note the time, intensity, and what preceded it.' },
+          { id: 'l1e3', title: 'Learn the HALT check', type: 'Video', detail: 'Watch a short explainer on Hungry, Angry, Lonely, Tired — the states that make you most vulnerable.' },
+          { id: 'l1e4', title: 'Set up your habit tracker', type: 'Exercise', detail: 'Choose the daily actions you will track (check-ins, tasks, sleep) to build consistency.' },
+          { id: 'l1e5', title: 'Write your "why" statement', type: 'Exercise', detail: 'One paragraph on why recovery matters to you. Revisit this on hard days.' },
+        ]
+      },
+      {
+        id: 2, range: '4-7', title: 'Addiction-Specific Tracks', icon: 'motion-gradient-3',
+        desc: 'Pornography, alcohol, smoking, and social media recovery programs',
+        tags: ['Pornography', 'Alcohol', 'Social Media'],
+        exercises: [
+          { id: 'l2e1', title: 'Complete the Trigger-Thought-Behavior worksheet', type: 'Exercise', detail: 'Map out the chain from trigger to thought to behavior for your specific addiction.' },
+          { id: 'l2e2', title: 'Learn the DENTS technique', type: 'Video', detail: 'Deny/Delay, Escape, Neutralize, Tasks, Swap — five ways to ride out an urge.' },
+          { id: 'l2e3', title: 'Build your replacement activity list', type: 'Exercise', detail: 'List 5 things you can do instead the moment an urge hits.' },
+          { id: 'l2e4', title: 'Practice the DISARM method', type: 'Exercise', detail: 'Notice destructive self-talk, refuse to accept it as true, replace it with a coping statement.' },
+          { id: 'l2e5', title: 'Environment audit', type: 'Exercise', detail: 'Remove or block easy access points to your specific trigger (apps, sites, substances).' },
+          { id: 'l2e6', title: 'Track 7 days without relapse', type: 'Habit', detail: 'Log daily check-ins for a full week in your chosen track.' },
+        ]
+      },
+      {
+        id: 3, range: '8-9', title: 'Education & Knowledge Hub', icon: 'motion-gradient-4',
+        desc: 'Expert content, testimonies, and behavioral science education',
+        exercises: [
+          { id: 'l3e1', title: 'Watch: The neuroscience of habit change', type: 'Video', detail: 'How repeated behavior rewires the brain, and why relapse does not mean failure.' },
+          { id: 'l3e2', title: 'Read a recovery testimony', type: 'Article', detail: 'Read a first-person account and note one takeaway that applies to you.' },
+          { id: 'l3e3', title: 'Complete the ABC worksheet', type: 'Exercise', detail: 'Activating event, Belief, Consequence — used to spot the beliefs that fuel urges.' },
+          { id: 'l3e4', title: 'Learn relapse-prevention planning', type: 'Video', detail: 'Build a written emergency protocol for high-risk moments.' },
+        ]
+      },
+      {
+        id: 4, range: '10', title: 'One-on-One Mentorship', icon: 'motion-gradient-2',
+        desc: 'Live sessions with verified recovery mentors and personalized plans',
+        exercises: [
+          { id: 'l4e1', title: 'Complete your mentorship intake form', type: 'Exercise', detail: 'Share your history and goals so a mentor can prepare a personalized plan.' },
+          { id: 'l4e2', title: 'Book your first 1:1 session', type: 'Action', detail: 'Schedule time with a verified recovery mentor from the Mentors tab.' },
+          { id: 'l4e3', title: 'Set 3 long-term recovery goals', type: 'Exercise', detail: 'Define what lasting recovery looks like for you beyond day-to-day urges.' },
+        ]
+      },
+    ];
+
+    function getLevelProgress() {
+      const saved = localStorage.getItem('killurge-level-progress');
+      if (saved) { try { return JSON.parse(saved); } catch (e) {} }
+      return { completedExercises: [], unlockedLevel: 1 };
+    }
+    function saveLevelProgress(progress) {
+      localStorage.setItem('killurge-level-progress', JSON.stringify(progress));
+    }
+    let levelProgress = getLevelProgress();
 
     // ===== DARK MODE =====
     function initDarkMode() {
@@ -199,6 +258,7 @@
       currentUser = user;
       if (user) {
         isGuest = false;
+        tasks = tasks.map(t => ({ ...t, completed: false }));
         const doc = await db.collection('users').doc(user.uid).get();
         if (doc.exists) {
           userData = doc.data();
@@ -431,6 +491,7 @@
       switch(view) {
         case 'home': renderHome(main); break;
         case 'levels': renderLevels(main); break;
+        case 'level-detail': renderLevelDetail(main); break;
         case 'coach': renderCoach(main); break;
         case 'community': renderCommunity(main); break;
         case 'mentors': renderMentors(main); break;
@@ -580,52 +641,134 @@
     }
 
     // ===== LEVELS =====
+    function getLevelStatus(level) {
+      const total = level.exercises.length;
+      const done = level.exercises.filter(e => levelProgress.completedExercises.includes(e.id)).length;
+      const progress = total ? Math.round((done / total) * 100) : 0;
+      let status;
+      if (level.id > levelProgress.unlockedLevel) status = 'locked';
+      else if (progress === 100) status = 'completed';
+      else status = 'in-progress';
+      return { done, total, progress, status };
+    }
+
     function renderLevels(container) {
-      const levels = [
-        { range: '1-3', title: 'Recovery Foundation', desc: 'Trigger awareness, self-discipline, and habit tracking setup', icon: 'motion-gradient-emerald', status: 'completed', progress: 100 },
-        { range: '4-7', title: 'Addiction-Specific Tracks', desc: 'Pornography, alcohol, smoking, and social media recovery programs', icon: 'motion-gradient-3', status: 'in-progress', progress: 45, tags: ['Pornography', 'Alcohol', 'Social Media'] },
-        { range: '8-9', title: 'Education & Knowledge Hub', desc: 'Expert content, testimonies, and behavioral science education', icon: 'motion-gradient-4', status: 'locked', progress: 0 },
-        { range: '10', title: 'One-on-One Mentorship', desc: 'Live sessions with verified recovery mentors and personalized plans', icon: 'motion-gradient-2', status: 'locked', progress: 0 },
-      ];
       container.innerHTML = `
         <div class="space-y-4 pb-6">
           <div class="mb-5">
             <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1">Recovery Path</h2>
             <p class="text-sm text-slate-500 dark:text-slate-400">Complete levels to unlock new programs and features</p>
           </div>
-          ${levels.map((level, i) => `
-            <div class="level-card bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden ${level.status === 'in-progress' ? 'border-2 border-killurge-300 dark:border-killurge-600' : 'border border-slate-200 dark:border-slate-700'} ${level.status === 'locked' ? 'opacity-75' : ''}">
-              ${level.status === 'in-progress' ? '<div class="absolute top-0 right-0 w-24 h-24 bg-killurge-50 dark:bg-killurge-900/20 rounded-full -mr-8 -mt-8"></div>' : ''}
+          ${levelPrograms.map((level, i) => {
+            const { progress, status } = getLevelStatus(level);
+            return `
+            <div onclick="${status === 'locked' ? `showToast('Complete Level ${levelPrograms[i-1]?.range || ''} first to unlock this')` : `openLevelDetail(${level.id})`}" class="level-card bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden cursor-pointer ${status === 'in-progress' ? 'border-2 border-killurge-300 dark:border-killurge-600' : 'border border-slate-200 dark:border-slate-700'} ${status === 'locked' ? 'opacity-75' : ''}">
+              ${status === 'in-progress' ? '<div class="absolute top-0 right-0 w-24 h-24 bg-killurge-50 dark:bg-killurge-900/20 rounded-full -mr-8 -mt-8"></div>' : ''}
               <div class="relative z-10">
                 <div class="flex items-center justify-between mb-3">
                   <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg text-white ${level.status === 'locked' ? 'motion-gradient-slate' : level.icon} ${level.status === 'in-progress' ? 'pulse-ring' : ''} float-icon" style="animation-delay:${i*0.2}s">
-                      ${level.status === 'locked' ? '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>' : '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'}
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg text-white ${status === 'locked' ? 'motion-gradient-slate' : level.icon} ${status === 'in-progress' ? 'pulse-ring' : ''} float-icon" style="animation-delay:${i*0.2}s">
+                      ${status === 'locked' ? '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>' : '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'}
                     </div>
                     <div>
-                      <span class="text-xs font-bold uppercase tracking-wider ${level.status === 'locked' ? 'text-slate-400 dark:text-slate-500' : 'text-killurge-600 dark:text-killurge-400'}">Level ${level.range}</span>
-                      <h3 class="font-bold ${level.status === 'locked' ? 'text-slate-500 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${level.title}</h3>
+                      <span class="text-xs font-bold uppercase tracking-wider ${status === 'locked' ? 'text-slate-400 dark:text-slate-500' : 'text-killurge-600 dark:text-killurge-400'}">Level ${level.range}</span>
+                      <h3 class="font-bold ${status === 'locked' ? 'text-slate-500 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">${level.title}</h3>
                     </div>
                   </div>
-                  <div class="flex items-center gap-1 ${level.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-900/20' : level.status === 'in-progress' ? 'bg-killurge-50 dark:bg-killurge-900/20' : 'bg-slate-100 dark:bg-slate-700'} px-3 py-1 rounded-full">
-                    <span class="text-xs font-bold ${level.status === 'completed' ? 'text-emerald-700 dark:text-emerald-400' : level.status === 'in-progress' ? 'text-killurge-700 dark:text-killurge-400' : 'text-slate-400 dark:text-slate-500'}">
-                      ${level.status === 'completed' ? '✓ Completed' : level.status === 'in-progress' ? '⟳ In Progress' : '🔒 Locked'}
+                  <div class="flex items-center gap-1 ${status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-900/20' : status === 'in-progress' ? 'bg-killurge-50 dark:bg-killurge-900/20' : 'bg-slate-100 dark:bg-slate-700'} px-3 py-1 rounded-full">
+                    <span class="text-xs font-bold ${status === 'completed' ? 'text-emerald-700 dark:text-emerald-400' : status === 'in-progress' ? 'text-killurge-700 dark:text-killurge-400' : 'text-slate-400 dark:text-slate-500'}">
+                      ${status === 'completed' ? '✓ Completed' : status === 'in-progress' ? '⟳ In Progress' : '🔒 Locked'}
                     </span>
                   </div>
                 </div>
-                <p class="text-sm mb-3 ${level.status === 'locked' ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}">${level.desc}</p>
+                <p class="text-sm mb-3 ${status === 'locked' ? 'text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-slate-300'}">${level.desc}</p>
                 <div class="flex items-center gap-2">
                   <div class="flex-1 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full progress-fill ${level.status === 'locked' ? 'bg-slate-300 dark:bg-slate-600' : level.status === 'completed' ? 'motion-gradient-emerald' : 'xp-bar'}" style="width: ${level.progress}%"></div>
+                    <div class="h-full rounded-full progress-fill ${status === 'locked' ? 'bg-slate-300 dark:bg-slate-600' : status === 'completed' ? 'motion-gradient-emerald' : 'xp-bar'}" style="width: ${progress}%"></div>
                   </div>
-                  <span class="text-xs font-bold ${level.status === 'locked' ? 'text-slate-400 dark:text-slate-500' : level.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-killurge-600 dark:text-killurge-400'}">${level.progress}%</span>
+                  <span class="text-xs font-bold ${status === 'locked' ? 'text-slate-400 dark:text-slate-500' : status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-killurge-600 dark:text-killurge-400'}">${progress}%</span>
                 </div>
                 ${level.tags ? `<div class="mt-3 flex flex-wrap gap-2">${level.tags.map(t => `<span class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-lg font-medium">${t}</span>`).join('')}</div>` : ''}
               </div>
             </div>
-          `).join('')}
+          `}).join('')}
         </div>
       `;
+    }
+
+    // ===== LEVEL DETAIL =====
+    function openLevelDetail(levelId) {
+      requireAuth('start this level', () => {
+        currentView = 'level-detail';
+        currentLevelId = levelId;
+        renderLevelDetail(document.getElementById('main-content'));
+      });
+    }
+
+    function renderLevelDetail(container) {
+      const level = levelPrograms.find(l => l.id === currentLevelId);
+      if (!level) { switchView('levels'); return; }
+      const { done, total, progress, status } = getLevelStatus(level);
+      container.innerHTML = `
+        <div class="space-y-5 pb-6">
+          <button onclick="switchView('levels')" class="flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            Back to Levels
+          </button>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-killurge-600 dark:text-killurge-400">Level ${level.range}</span>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1">${level.title}</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">${level.desc}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full rounded-full progress-fill ${status === 'completed' ? 'motion-gradient-emerald' : 'xp-bar'}" style="width: ${progress}%"></div>
+            </div>
+            <span class="text-xs font-bold text-killurge-600 dark:text-killurge-400">${done}/${total}</span>
+          </div>
+          ${status === 'completed' ? `
+            <div class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 rounded-xl p-4 flex items-center gap-3">
+              <span class="text-2xl">🎉</span>
+              <p class="text-sm text-emerald-800 dark:text-emerald-300 font-medium">Level complete! ${levelPrograms.find(l => l.id === level.id + 1) ? 'The next level is unlocked.' : 'You have completed the full recovery path.'}</p>
+            </div>
+          ` : ''}
+          <div class="space-y-2.5">
+            ${level.exercises.map(ex => {
+              const isDone = levelProgress.completedExercises.includes(ex.id);
+              return `
+              <div onclick="toggleExercise('${ex.id}', ${level.id})" class="flex items-center gap-3 rounded-xl p-4 cursor-pointer transition-all active:scale-[0.98] ${isDone ? 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-killurge-200 dark:hover:border-killurge-700'}">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${isDone ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">${isDone ? '✓' : ''}</div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-sm ${isDone ? 'text-emerald-900 dark:text-emerald-300 line-through opacity-70' : 'text-slate-800 dark:text-slate-200'}">${ex.title}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${ex.detail}</p>
+                </div>
+                <span class="text-xs font-medium flex-shrink-0 ${isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'} bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-lg">${ex.type}</span>
+              </div>
+            `}).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleExercise(exerciseId, levelId) {
+      const idx = levelProgress.completedExercises.indexOf(exerciseId);
+      if (idx === -1) levelProgress.completedExercises.push(exerciseId);
+      else levelProgress.completedExercises.splice(idx, 1);
+
+      const level = levelPrograms.find(l => l.id === levelId);
+      const { progress } = getLevelStatus(level);
+      if (progress === 100 && levelProgress.unlockedLevel === levelId) {
+        const nextLevel = levelPrograms.find(l => l.id === levelId + 1);
+        if (nextLevel) {
+          levelProgress.unlockedLevel = nextLevel.id;
+          saveLevelProgress(levelProgress);
+          renderLevelDetail(document.getElementById('main-content'));
+          showToast(`Level ${level.range} complete! Level ${nextLevel.range} unlocked.`);
+          return;
+        }
+      }
+      saveLevelProgress(levelProgress);
+      renderLevelDetail(document.getElementById('main-content'));
     }
 
     // ===== COACH =====
