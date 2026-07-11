@@ -167,51 +167,109 @@
 
     // ===== LEVEL PROGRAM DATA =====
     // Exercises grounded in evidence-based recovery practice: CBT trigger-thought-behavior
-    // worksheets, SMART Recovery tools (DENTS, DISARM, ABC), HALT, and mindfulness/relapse-prevention techniques.
+    // worksheets, SMART Recovery tools (DISARM, ABC), HALT, urge-surfing, and relapse-prevention
+    // planning. Videos are real, publicly available talks from TED / TEDx.
     const levelPrograms = [
       {
         id: 1, range: '1-3', title: 'Recovery Foundation', icon: 'motion-gradient-emerald',
         desc: 'Trigger awareness, self-discipline, and habit tracking setup',
         exercises: [
-          { id: 'l1e1', title: 'Identify your top 3 triggers', type: 'Exercise', detail: 'Write down the people, places, emotions, or situations that most often set off your urges.' },
-          { id: 'l1e2', title: 'Start a daily urge log', type: 'Habit', detail: 'Each time you feel an urge, note the time, intensity, and what preceded it.' },
-          { id: 'l1e3', title: 'Learn the HALT check', type: 'Video', detail: 'Watch a short explainer on Hungry, Angry, Lonely, Tired — the states that make you most vulnerable.' },
-          { id: 'l1e4', title: 'Set up your habit tracker', type: 'Exercise', detail: 'Choose the daily actions you will track (check-ins, tasks, sleep) to build consistency.' },
-          { id: 'l1e5', title: 'Write your "why" statement', type: 'Exercise', detail: 'One paragraph on why recovery matters to you. Revisit this on hard days.' },
+          { id: 'l1e1', title: 'Write down your top 3 triggers', type: 'Reflect', interaction: 'reflect',
+            detail: 'What people, places, emotions, or situations set off your urges the most? Be specific — the clearer you are, the easier they are to catch.',
+            placeholder: 'e.g. Being alone late at night, arguments with my brother, seeing a certain app icon...' },
+          { id: 'l1e2', title: 'Keep a daily urge log', type: 'Journal', interaction: 'journal', target: 3,
+            detail: 'Every time you feel an urge, log it: what triggered it and how strong it felt (1-5). Log at least 3 to complete this.' },
+          { id: 'l1e3', title: 'Watch: Break the craving cycle', type: 'Video', interaction: 'video',
+            detail: 'Dr. Judson Brewer (TED) on why fighting a craving head-on backfires, and what actually works instead.',
+            videoId: '-moW9jvvMr4',
+            questions: [
+              { q: 'What does Dr. Brewer suggest doing when a craving hits, instead of fighting it?', options: ['Distract yourself completely', 'Get curious and pay close attention to it', 'Do the opposite behavior immediately', 'Ignore it and power through'], correct: 1 },
+              { q: 'According to the talk, cravings tend to:', options: ['Last forever if not stopped', 'Rise, peak, and pass like a wave', 'Only happen once a day', 'Disappear the instant you notice them'], correct: 1 },
+            ] },
+          { id: 'l1e4', title: 'Set your daily habit checklist', type: 'Setup', interaction: 'reflect',
+            detail: 'List 3 small daily habits you want to build to support your recovery (e.g. morning walk, journaling, consistent sleep).',
+            placeholder: '1. \n2. \n3. ' },
+          { id: 'l1e5', title: 'Write your "why"', type: 'Reflect', interaction: 'reflect',
+            detail: 'One paragraph on why recovery matters to you. Come back to this on the hard days.',
+            placeholder: 'I want to recover because...' },
         ]
       },
       {
         id: 2, range: '4-7', title: 'Addiction-Specific Tracks', icon: 'motion-gradient-3',
         desc: 'Pornography, alcohol, smoking, and social media recovery programs',
-        tags: ['Pornography', 'Alcohol', 'Social Media'],
+        tags: ['Pornography', 'Alcohol', 'Smoking', 'Social Media'],
         exercises: [
-          { id: 'l2e1', title: 'Complete the Trigger-Thought-Behavior worksheet', type: 'Exercise', detail: 'Map out the chain from trigger to thought to behavior for your specific addiction.' },
-          { id: 'l2e2', title: 'Learn the DENTS technique', type: 'Video', detail: 'Deny/Delay, Escape, Neutralize, Tasks, Swap — five ways to ride out an urge.' },
-          { id: 'l2e3', title: 'Build your replacement activity list', type: 'Exercise', detail: 'List 5 things you can do instead the moment an urge hits.' },
-          { id: 'l2e4', title: 'Practice the DISARM method', type: 'Exercise', detail: 'Notice destructive self-talk, refuse to accept it as true, replace it with a coping statement.' },
-          { id: 'l2e5', title: 'Environment audit', type: 'Exercise', detail: 'Remove or block easy access points to your specific trigger (apps, sites, substances).' },
-          { id: 'l2e6', title: 'Track 7 days without relapse', type: 'Habit', detail: 'Log daily check-ins for a full week in your chosen track.' },
+          { id: 'l2e1', title: 'Map a trigger → thought → behavior chain', type: 'Reflect', interaction: 'reflect',
+            detail: 'Pick one recent urge. Write the trigger, the thought it caused, and the behavior that followed. Seeing the full chain makes it easier to interrupt next time.',
+            placeholder: 'Trigger: ...\nThought: ...\nBehavior: ...' },
+          { id: 'l2e2', title: 'Watch: How to surf the urge', type: 'Video', interaction: 'video',
+            detail: 'A short, practical technique (from Kelly McGonigal\'s "The Willpower Instinct") for riding out a craving without acting on it.',
+            videoId: 'd_LhnyK0u5c',
+            questions: [
+              { q: 'What does "urge surfing" mean?', options: ['Riding out the urge like a wave without acting on it', 'Avoiding every possible trigger forever', 'Replacing the urge with a stronger one', 'Talking yourself out of ever feeling urges'], correct: 0 },
+              { q: "What happens to an urge if you don't act on it?", options: ['It grows forever', 'It eventually peaks and fades', 'It stays exactly the same', 'It turns into a habit'], correct: 1 },
+            ] },
+          { id: 'l2e3', title: 'Build your replacement activity list', type: 'Reflect', interaction: 'reflect',
+            detail: 'List 5 things you can do instead the moment an urge hits. Make them specific and easy to start immediately.',
+            placeholder: '1. \n2. \n3. \n4. \n5. ' },
+          { id: 'l2e4', title: 'Practice the DISARM method', type: 'Reflect', interaction: 'reflect',
+            detail: 'Write one destructive thought your "addiction voice" tells you, then write a truthful counter-statement to replace it.',
+            placeholder: 'Destructive thought: ...\nCounter-statement: ...' },
+          { id: 'l2e5', title: 'Do an environment audit', type: 'Reflect', interaction: 'reflect',
+            detail: 'What can you remove, block, or change in your environment to make your specific trigger harder to reach?',
+            placeholder: 'I will remove or block...' },
+          { id: 'l2e6', title: 'Log 7 clean days', type: 'Journal', interaction: 'journal', target: 7,
+            detail: 'Tap "Log today" once a day to track a full week without relapse in your chosen track.' },
         ]
       },
       {
         id: 3, range: '8-9', title: 'Education & Knowledge Hub', icon: 'motion-gradient-4',
         desc: 'Expert content, testimonies, and behavioral science education',
         exercises: [
-          { id: 'l3e1', title: 'Watch: The neuroscience of habit change', type: 'Video', detail: 'How repeated behavior rewires the brain, and why relapse does not mean failure.' },
-          { id: 'l3e2', title: 'Read a recovery testimony', type: 'Article', detail: 'Read a first-person account and note one takeaway that applies to you.' },
-          { id: 'l3e3', title: 'Complete the ABC worksheet', type: 'Exercise', detail: 'Activating event, Belief, Consequence — used to spot the beliefs that fuel urges.' },
-          { id: 'l3e4', title: 'Learn relapse-prevention planning', type: 'Video', detail: 'Build a written emergency protocol for high-risk moments.' },
+          { id: 'l3e1', title: 'Watch: Your brain can still change', type: 'Video', interaction: 'video',
+            detail: 'Dr. Lara Boyd (TEDx) on the neuroscience of how repeated behavior physically rewires the brain — and why that is good news for recovery.',
+            videoId: 'LNHBMFCzznE',
+            questions: [
+              { q: 'According to Dr. Boyd, can the adult brain still change?', options: ["No, it's fixed after childhood", 'Yes, the brain stays plastic throughout life', 'Only under anesthesia', 'Only before age 25'], correct: 1 },
+              { q: 'What does she say is required to actually change your brain?', options: ['Just wanting it to change', 'Repeated practice and behavior over time', 'One powerful experience', 'Medication only'], correct: 1 },
+            ] },
+          { id: 'l3e2', title: 'Watch: A personal story of addiction', type: 'Video', interaction: 'video',
+            detail: "Johann Hari's TED talk on what years of research into addiction actually found — and what recovery really depends on.",
+            videoId: 'PY9DcIMGxMs',
+            questions: [
+              { q: 'According to Hari, what does his research suggest is the opposite of addiction?', options: ['Willpower', 'Connection', 'Punishment', 'Money'], correct: 1 },
+              { q: 'What did the "Rat Park" experiment suggest?', options: ['Isolated environments increase drug use, connected ones reduce it', 'Rats always prefer drugs no matter what', 'Environment has no effect on addiction', 'Only humans are affected by isolation'], correct: 0 },
+            ] },
+          { id: 'l3e3', title: 'Complete the ABC worksheet', type: 'Reflect', interaction: 'reflect',
+            detail: 'Activating event, Belief, Consequence — a tool for spotting the beliefs that fuel your urges.',
+            placeholder: 'Activating event: ...\nBelief: ...\nConsequence: ...' },
+          { id: 'l3e4', title: 'Write your relapse-prevention plan', type: 'Reflect', interaction: 'reflect',
+            detail: 'Your warning signs, your first 3 coping steps, and who you will contact if things get hard.',
+            placeholder: 'Warning signs: ...\nMy first steps: ...\nWho I will contact: ...' },
         ]
       },
       {
         id: 4, range: '10', title: 'One-on-One Mentorship', icon: 'motion-gradient-2',
         desc: 'Live sessions with verified recovery mentors and personalized plans',
         exercises: [
-          { id: 'l4e1', title: 'Complete your mentorship intake form', type: 'Exercise', detail: 'Share your history and goals so a mentor can prepare a personalized plan.' },
-          { id: 'l4e2', title: 'Book your first 1:1 session', type: 'Action', detail: 'Schedule time with a verified recovery mentor from the Mentors tab.' },
-          { id: 'l4e3', title: 'Set 3 long-term recovery goals', type: 'Exercise', detail: 'Define what lasting recovery looks like for you beyond day-to-day urges.' },
+          { id: 'l4e1', title: 'Share your story with a mentor', type: 'Reflect', interaction: 'reflect',
+            detail: 'A short intake so a mentor can prepare a plan around you: your history, your goals, and the support you want most.',
+            placeholder: 'A bit about my journey and what I need help with...' },
+          { id: 'l4e2', title: 'Book your first 1:1 session', type: 'Action', interaction: 'action',
+            detail: 'Head to the Mentors tab and schedule time with a verified recovery mentor.', actionView: 'mentors', actionLabel: 'Go to Mentors' },
+          { id: 'l4e3', title: 'Set 3 long-term recovery goals', type: 'Reflect', interaction: 'reflect',
+            detail: 'What does lasting recovery look like for you a year from now?',
+            placeholder: '1. \n2. \n3. ' },
         ]
       },
+    ];
+
+    // Mock "who else is here" data — illustrative only until there's a real user base to query.
+    const communityPreview = [
+      { name: 'Chidera O.', initial: 'C', levelId: 1, status: 'On Level 1' },
+      { name: 'Emeka U.', initial: 'E', levelId: 2, status: 'On Level 2' },
+      { name: 'Ifeoma A.', initial: 'I', levelId: 2, status: 'On Level 2' },
+      { name: 'Tobi K.', initial: 'T', levelId: 3, status: 'Completed Level 3' },
     ];
 
     function getLevelProgress() {
@@ -223,6 +281,17 @@
       localStorage.setItem('killurge-level-progress', JSON.stringify(progress));
     }
     let levelProgress = getLevelProgress();
+
+    function getExerciseData() {
+      const saved = localStorage.getItem('killurge-exercise-data');
+      if (saved) { try { return JSON.parse(saved); } catch (e) {} }
+      return {};
+    }
+    function saveExerciseData() {
+      localStorage.setItem('killurge-exercise-data', JSON.stringify(exerciseData));
+    }
+    let exerciseData = getExerciseData();
+
 
     // ===== DARK MODE =====
     function initDarkMode() {
@@ -732,29 +801,125 @@
               <p class="text-sm text-emerald-800 dark:text-emerald-300 font-medium">Level complete! ${levelPrograms.find(l => l.id === level.id + 1) ? 'The next level is unlocked.' : 'You have completed the full recovery path.'}</p>
             </div>
           ` : ''}
-          <div class="space-y-2.5">
-            ${level.exercises.map(ex => {
-              const isDone = levelProgress.completedExercises.includes(ex.id);
-              return `
-              <div onclick="toggleExercise('${ex.id}', ${level.id})" class="flex items-center gap-3 rounded-xl p-4 cursor-pointer transition-all active:scale-[0.98] ${isDone ? 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-killurge-200 dark:hover:border-killurge-700'}">
-                <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${isDone ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">${isDone ? '✓' : ''}</div>
-                <div class="flex-1 min-w-0">
-                  <p class="font-semibold text-sm ${isDone ? 'text-emerald-900 dark:text-emerald-300 line-through opacity-70' : 'text-slate-800 dark:text-slate-200'}">${ex.title}</p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${ex.detail}</p>
-                </div>
-                <span class="text-xs font-medium flex-shrink-0 ${isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'} bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-lg">${ex.type}</span>
-              </div>
-            `}).join('')}
+          <div class="space-y-3">
+            ${level.exercises.map(ex => renderExerciseCard(ex, level)).join('')}
           </div>
+          ${renderCommunityPreview(level)}
         </div>
       `;
     }
 
-    function toggleExercise(exerciseId, levelId) {
-      const idx = levelProgress.completedExercises.indexOf(exerciseId);
-      if (idx === -1) levelProgress.completedExercises.push(exerciseId);
-      else levelProgress.completedExercises.splice(idx, 1);
+    function renderCommunityPreview(level) {
+      const peers = communityPreview.filter(p => p.levelId === level.id);
+      if (!peers.length) return '';
+      return `
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-sm text-slate-800 dark:text-slate-200">Who else is on this level</h4>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full">Preview</span>
+          </div>
+          <div class="space-y-2">
+            ${peers.map(p => `
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full motion-gradient-killurge flex items-center justify-center text-white text-xs font-bold flex-shrink-0">${p.initial}</div>
+                <p class="text-sm text-slate-600 dark:text-slate-300">${p.name} <span class="text-slate-400 dark:text-slate-500">— ${p.status}</span></p>
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-3">Illustrative for now — real community activity will show here as more people join Killurge.</p>
+        </div>
+      `;
+    }
 
+    // ===== EXERCISE CARD RENDERING (per interaction type) =====
+    function renderExerciseCard(ex, level) {
+      const isDone = levelProgress.completedExercises.includes(ex.id);
+      const wrapClasses = `rounded-xl p-4 transition-all ${isDone ? 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm'}`;
+      const headerHtml = `
+        <div class="flex items-start gap-3 mb-3">
+          <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 transition-all ${isDone ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">${isDone ? '✓' : ''}</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-sm ${isDone ? 'text-emerald-900 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-200'}">${ex.title}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${ex.detail}</p>
+          </div>
+          <span class="text-xs font-medium flex-shrink-0 ${isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'} bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded-lg">${ex.type}</span>
+        </div>
+      `;
+
+      if (ex.interaction === 'reflect') {
+        const data = exerciseData[ex.id] || {};
+        const reminderOn = !!data.reminder;
+        return `<div class="${wrapClasses}">${headerHtml}
+          <textarea id="refl-${ex.id}" rows="3" placeholder="${ex.placeholder || 'Type your answer...'}" class="w-full text-sm bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-killurge-500 resize-none">${data.text || ''}</textarea>
+          <div class="flex items-center gap-2 mt-2.5">
+            <button onclick="saveReflection('${ex.id}', ${level.id})" class="flex-1 motion-gradient-killurge text-white text-xs font-bold py-2.5 rounded-lg">${isDone ? 'Update' : 'Save & Complete'}</button>
+            <button onclick="toggleReminder('${ex.id}')" title="Remind me" class="w-9 h-9 flex-shrink-0 rounded-lg flex items-center justify-center ${reminderOn ? 'bg-amber-100 dark:bg-amber-900/30' : 'bg-slate-100 dark:bg-slate-700'}">
+              <span class="text-sm">${reminderOn ? '🔔' : '🔕'}</span>
+            </button>
+          </div>
+        </div>`;
+      }
+
+      if (ex.interaction === 'journal') {
+        const data = exerciseData[ex.id] || { entries: [] };
+        const entries = data.entries || [];
+        const target = ex.target || 3;
+        return `<div class="${wrapClasses}">${headerHtml}
+          <div class="flex items-center gap-2 mb-2.5">
+            <div class="flex-1 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden"><div class="h-full xp-bar rounded-full" style="width:${Math.min((entries.length/target)*100,100)}%"></div></div>
+            <span class="text-xs font-bold text-killurge-600 dark:text-killurge-400 flex-shrink-0">${entries.length}/${target}</span>
+          </div>
+          ${entries.length ? `<div class="space-y-1.5 mb-2.5 max-h-28 overflow-y-auto">${entries.slice().reverse().map(e => `<div class="text-xs bg-slate-50 dark:bg-slate-700 rounded-lg px-2.5 py-1.5 text-slate-600 dark:text-slate-300">${e.note ? e.note + ' — ' : ''}${new Date(e.date).toLocaleDateString()}</div>`).join('')}</div>` : ''}
+          <div class="flex gap-2">
+            <input id="journal-note-${ex.id}" type="text" placeholder="Quick note (optional)" class="flex-1 text-sm bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-killurge-500" />
+            <button onclick="addJournalEntry('${ex.id}', ${level.id})" class="motion-gradient-killurge text-white text-xs font-bold px-4 rounded-lg flex-shrink-0">Log today</button>
+          </div>
+        </div>`;
+      }
+
+      if (ex.interaction === 'video') {
+        const data = exerciseData[ex.id] || { answers: [] };
+        const answers = data.answers || [];
+        return `<div class="${wrapClasses}">${headerHtml}
+          <div class="rounded-lg overflow-hidden mb-3 bg-black" style="aspect-ratio:16/9">
+            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ex.videoId}" title="${ex.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="space-y-3">
+            ${ex.questions.map((q, qi) => `
+              <div>
+                <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">${qi+1}. ${q.q}</p>
+                <div class="grid grid-cols-1 gap-1.5">
+                  ${q.options.map((opt, oi) => {
+                    const selected = answers[qi];
+                    const isSelected = selected === oi;
+                    const showFeedback = selected !== undefined;
+                    let cls = 'bg-slate-50 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600';
+                    if (showFeedback && isSelected && oi === q.correct) cls = 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700';
+                    else if (showFeedback && isSelected) cls = 'bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-700';
+                    else if (showFeedback && oi === q.correct) cls = 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800';
+                    return `<button ${showFeedback ? 'disabled' : ''} onclick="answerVideoQuestion('${ex.id}', ${qi}, ${oi}, ${level.id})" class="text-left text-xs px-3 py-2 rounded-lg border ${cls}">${opt}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+
+      if (ex.interaction === 'action') {
+        return `<div class="${wrapClasses}">${headerHtml}
+          <button onclick="runExerciseAction('${ex.id}', '${ex.actionView}', ${level.id})" class="w-full motion-gradient-killurge text-white text-xs font-bold py-2.5 rounded-lg">${ex.actionLabel}</button>
+        </div>`;
+      }
+
+      return `<div class="${wrapClasses}">${headerHtml}</div>`;
+    }
+
+    // ===== EXERCISE INTERACTION HANDLERS =====
+    function markExerciseComplete(exerciseId, levelId, celebrate) {
+      if (!levelProgress.completedExercises.includes(exerciseId)) {
+        levelProgress.completedExercises.push(exerciseId);
+      }
       const level = levelPrograms.find(l => l.id === levelId);
       const { progress } = getLevelStatus(level);
       if (progress === 100 && levelProgress.unlockedLevel === levelId) {
@@ -769,6 +934,80 @@
       }
       saveLevelProgress(levelProgress);
       renderLevelDetail(document.getElementById('main-content'));
+      if (celebrate) showToast('Nice work — saved!');
+    }
+
+    function saveReflection(exerciseId, levelId) {
+      const text = document.getElementById(`refl-${exerciseId}`).value.trim();
+      if (!text) { showToast('Write something first — even a sentence counts.'); return; }
+      exerciseData[exerciseId] = { ...(exerciseData[exerciseId] || {}), text };
+      saveExerciseData();
+      markExerciseComplete(exerciseId, levelId, true);
+    }
+
+    function toggleReminder(exerciseId) {
+      const data = exerciseData[exerciseId] || {};
+      if (!data.reminder) {
+        if (!('Notification' in window)) { showToast('Notifications are not supported in this browser'); return; }
+        Notification.requestPermission().then(permission => {
+          if (permission === 'granted') {
+            exerciseData[exerciseId] = { ...data, reminder: true };
+            saveExerciseData();
+            showToast("You'll be reminded about this today (while Killurge stays open)");
+            setTimeout(() => {
+              if (exerciseData[exerciseId]?.reminder) {
+                new Notification('Killurge reminder', { body: 'Come back and finish this exercise 💪' });
+              }
+            }, 8 * 60 * 60 * 1000);
+          } else {
+            showToast('Notification permission was not granted');
+          }
+          renderLevelDetail(document.getElementById('main-content'));
+        });
+      } else {
+        exerciseData[exerciseId] = { ...data, reminder: false };
+        saveExerciseData();
+        renderLevelDetail(document.getElementById('main-content'));
+      }
+    }
+
+    function addJournalEntry(exerciseId, levelId) {
+      const noteInput = document.getElementById(`journal-note-${exerciseId}`);
+      const note = noteInput ? noteInput.value.trim() : '';
+      const data = exerciseData[exerciseId] || { entries: [] };
+      const entries = [...(data.entries || []), { note, date: new Date().toISOString() }];
+      exerciseData[exerciseId] = { ...data, entries };
+      saveExerciseData();
+      const level = levelPrograms.find(l => l.id === levelId);
+      const ex = level.exercises.find(e => e.id === exerciseId);
+      if (entries.length >= (ex.target || 3)) {
+        markExerciseComplete(exerciseId, levelId, false);
+        showToast('Journal goal reached — exercise complete!');
+      } else {
+        saveLevelProgress(levelProgress);
+        renderLevelDetail(document.getElementById('main-content'));
+      }
+    }
+
+    function answerVideoQuestion(exerciseId, qIndex, oIndex, levelId) {
+      const data = exerciseData[exerciseId] || { answers: [] };
+      const answers = [...(data.answers || [])];
+      answers[qIndex] = oIndex;
+      exerciseData[exerciseId] = { ...data, answers };
+      saveExerciseData();
+      const level = levelPrograms.find(l => l.id === levelId);
+      const ex = level.exercises.find(e => e.id === exerciseId);
+      const allAnswered = ex.questions.every((q, i) => answers[i] !== undefined);
+      if (allAnswered) {
+        markExerciseComplete(exerciseId, levelId, false);
+      } else {
+        renderLevelDetail(document.getElementById('main-content'));
+      }
+    }
+
+    function runExerciseAction(exerciseId, view, levelId) {
+      markExerciseComplete(exerciseId, levelId, false);
+      switchView(view);
     }
 
     // ===== COACH =====
