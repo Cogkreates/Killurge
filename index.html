@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0ea5e9" />
+    <title>Killurge — Break Free</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        killurge: { 50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300">
+    
+    <!-- SOS Somatic Grounding Button (Always Visible) -->
+    <button id="sos-btn" onclick="actions.activateSomaticMode()" class="fixed bottom-24 right-4 z-40 w-14 h-14 rounded-full bg-rose-500 text-white shadow-2xl flex items-center justify-center hover:bg-rose-600 active:scale-95 transition-all pulse-ring-sos" title="Emergency Grounding">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+    </button>
+
+    <div id="root" class="max-w-md mx-auto min-h-screen bg-white dark:bg-slate-900 shadow-2xl relative pb-24">
+        <!-- App content injected here by ui.js -->
+    </div>
+
+    <!-- Somatic Mode Overlay (Hidden by default) -->
+    <div id="somatic-overlay" class="hidden fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center">
+        <div class="text-white/80 text-sm mb-8 font-medium tracking-widest uppercase">Breathe with the circle</div>
+        <div id="breathing-circle" class="w-32 h-32 rounded-full bg-killurge-500/30 border-2 border-killurge-400 flex items-center justify-center breathing-anim">
+            <div class="w-16 h-16 rounded-full bg-killurge-400/50"></div>
+        </div>
+        <p class="text-white/50 text-xs mt-12 animate-pulse">Tap anywhere twice to exit when you feel grounded</p>
+    </div>
+
+    <!-- Scripts loaded in dependency order -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script type="module" src="config.js"></script>
+    <script type="module" src="state.js"></script>
+    <script type="module" src="actions.js"></script>
+    <script type="module" src="ui.js"></script>
+</body>
+</html>
